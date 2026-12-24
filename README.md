@@ -8,7 +8,7 @@ Purpose-built management system for **RAJO Madrasah** (Quran-teaching institutio
 - **Phase 2 (Complete):** Supabase PostgreSQL migrations, Row Level Security, scoring & ranking functions, `admin-users` Edge Function, and pgTAP test suite (90/90 passing).
 - **Phase 3 (Complete):** Vite + React + TypeScript + Tailwind CSS v4 application foundation, RAJO design system, typed Supabase client & data layer, email/password auth + password reset + deactivated-user guard, role-based routing, mobile Teacher shell, desktop Admin shell, and shared UI components.
 - **Phase 4 (Complete):** Live Teacher mobile-first workflow (Today summary, Daily Attendance, Student Board with live Cashir / Cashir Dambeed / Subac bottom-sheet scoring, Students & Promotions, and Rankings) connected to the Supabase cloud backend.
-- **Phase 5 (Upcoming):** Administrator management screens.
+- **Phase 5 (Complete):** Full Administrator desktop-first & responsive dashboard (Overview with 30-day trend & level performance, Students CRUD + typed-code deletion, Levels with DB non-overlap enforcement, Promotions, versioned Lesson Requirements & Scoring Rules, Rankings, paginated Reports with retention policy display, Teacher Activity with N/A vs % and per-staff breakdown, Staff Accounts via `admin-users` Edge Function, and Institution Settings) plus Subac quick-pick highlight fix.
 
 ## Running the Frontend Locally
 

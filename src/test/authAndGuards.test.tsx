@@ -118,7 +118,7 @@ describe("Route guards and authentication flows", () => {
     });
     renderAt("/");
 
-    expect(await screen.findByText("Madrasah Overview")).toBeInTheDocument();
+    expect(await screen.findByRole("navigation", { name: /administrator navigation/i })).toBeInTheDocument();
     const nav = screen.getByRole("navigation", {
       name: /administrator navigation/i,
     });
