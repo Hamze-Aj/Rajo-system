@@ -1,13 +1,11 @@
 import {
   Activity,
+  Award,
   BarChart3,
-  BookOpenCheck,
-  Calculator,
-  ClipboardCheck,
-  GraduationCap,
+  BookOpen,
   Layers,
-  LayoutGrid,
   Settings,
+  SlidersHorizontal,
   Trophy,
   UserCog,
   Users,
@@ -24,19 +22,15 @@ import {
 } from "@/features/admin/AdminPages";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
-import {
-  TeacherAccountPage,
-  TeacherHistoryPage,
-  TeacherPlaceholderPage,
-  TeacherStudentDetailPage,
-  TeacherTodayPage,
-} from "@/features/teacher/TeacherPages";
+import { TeacherAttendancePage } from "@/features/teacher/TeacherAttendancePage";
+import { TeacherBoardPage } from "@/features/teacher/TeacherBoardPage";
+import { TeacherAccountPage } from "@/features/teacher/TeacherPages";
+import { TeacherRankingsPage } from "@/features/teacher/TeacherRankingsPage";
+import { TeacherStudentProfilePage } from "@/features/teacher/TeacherStudentProfilePage";
+import { TeacherStudentsPage } from "@/features/teacher/TeacherStudentsPage";
+import { TeacherTodayPage } from "@/features/teacher/TeacherTodayPage";
 
 export const appRoutes: RouteObject[] = [
-  {
-    path: "/",
-    element: <RoleHomeRedirect />,
-  },
   {
     path: "/login",
     element: <LoginPage />,
@@ -49,6 +43,10 @@ export const appRoutes: RouteObject[] = [
     element: <RequireAuth />,
     children: [
       {
+        path: "/",
+        element: <RoleHomeRedirect />,
+      },
+      {
         element: <RequireRole allowedRoles={["teacher", "admin"]} />,
         children: [
           {
@@ -56,58 +54,12 @@ export const appRoutes: RouteObject[] = [
             element: <TeacherShell />,
             children: [
               { index: true, element: <TeacherTodayPage /> },
-              {
-                path: "attendance",
-                element: (
-                  <TeacherPlaceholderPage
-                    title="Daily Attendance"
-                    description="Mark active students Present or Absent for today."
-                    icon={<ClipboardCheck className="h-5 w-5" />}
-                  />
-                ),
-              },
-              {
-                path: "board",
-                element: (
-                  <TeacherPlaceholderPage
-                    title="Daily Student Board"
-                    description="Tap any present student to record Cashir, Cashir Dambeed, or Subac."
-                    icon={<LayoutGrid className="h-5 w-5" />}
-                  />
-                ),
-              },
-              {
-                path: "students",
-                element: (
-                  <TeacherPlaceholderPage
-                    title="Students"
-                    description="Browse active students and check progress."
-                    icon={<Users className="h-5 w-5" />}
-                  />
-                ),
-              },
-              {
-                path: "students/:id",
-                element: <TeacherStudentDetailPage />,
-              },
-              {
-                path: "rankings",
-                element: (
-                  <TeacherPlaceholderPage
-                    title="Rankings"
-                    description="Daily, weekly, and monthly student rankings."
-                    icon={<Trophy className="h-5 w-5" />}
-                  />
-                ),
-              },
-              {
-                path: "history/:date",
-                element: <TeacherHistoryPage />,
-              },
-              {
-                path: "account",
-                element: <TeacherAccountPage />,
-              },
+              { path: "attendance", element: <TeacherAttendancePage /> },
+              { path: "board", element: <TeacherBoardPage /> },
+              { path: "students", element: <TeacherStudentsPage /> },
+              { path: "students/:id", element: <TeacherStudentProfilePage /> },
+              { path: "rankings", element: <TeacherRankingsPage /> },
+              { path: "account", element: <TeacherAccountPage /> },
             ],
           },
         ],
@@ -124,8 +76,8 @@ export const appRoutes: RouteObject[] = [
                 path: "students",
                 element: (
                   <AdminPlaceholderPage
-                    title="Students"
-                    description="Register, edit, filter, and manage Madrasah students."
+                    title="Student Management"
+                    description="Register, edit, graduate, deactivate, or safely delete students."
                     icon={<Users className="h-5 w-5" />}
                   />
                 ),
@@ -135,7 +87,7 @@ export const appRoutes: RouteObject[] = [
                 element: (
                   <AdminPlaceholderPage
                     title="Memorization Levels"
-                    description="Manage Quran memorization levels and chapter ranges."
+                    description="Configure Quran memorization levels and chapter ranges."
                     icon={<Layers className="h-5 w-5" />}
                   />
                 ),
@@ -144,9 +96,9 @@ export const appRoutes: RouteObject[] = [
                 path: "promotions",
                 element: (
                   <AdminPlaceholderPage
-                    title="Promotions"
+                    title="Promotions & Level History"
                     description="Review student promotions and historical level transitions."
-                    icon={<GraduationCap className="h-5 w-5" />}
+                    icon={<Award className="h-5 w-5" />}
                   />
                 ),
               },
@@ -154,9 +106,9 @@ export const appRoutes: RouteObject[] = [
                 path: "lesson-config",
                 element: (
                   <AdminPlaceholderPage
-                    title="Lesson Configuration"
-                    description="Configure Cashir, Cashir Dambeed, and Subac requirements per level."
-                    icon={<BookOpenCheck className="h-5 w-5" />}
+                    title="Lesson Requirements"
+                    description="Configure Cashir, Cashir Dambeed, and per-level Subac schedules."
+                    icon={<BookOpen className="h-5 w-5" />}
                   />
                 ),
               },
@@ -165,8 +117,8 @@ export const appRoutes: RouteObject[] = [
                 element: (
                   <AdminPlaceholderPage
                     title="Scoring Rules"
-                    description="Configure versioned max scores, Subac deductions, floors, and strong thresholds."
-                    icon={<Calculator className="h-5 w-5" />}
+                    description="Versioned score ranges, strong/weak thresholds, and Subac deduction settings."
+                    icon={<SlidersHorizontal className="h-5 w-5" />}
                   />
                 ),
               },
