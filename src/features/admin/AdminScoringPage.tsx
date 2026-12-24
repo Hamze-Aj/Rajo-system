@@ -87,9 +87,9 @@ export function AdminScoringPage() {
     defaultValues: {
       lesson_type: "subac",
       min_score: 0,
-      max_score: 100,
-      strong_threshold: 70,
-      subac_starting_score: 100,
+      max_score: 55,
+      strong_threshold: 38.5,
+      subac_starting_score: 55,
       subac_deduction_per_ayah: 5,
       subac_floor: 0,
       effective_from: todayIso,
@@ -105,11 +105,11 @@ export function AdminScoringPage() {
       min_score: current?.min_score ?? 0,
       max_score:
         current?.max_score ??
-        (lessonType === "cashir" ? 10 : lessonType === "cashir_dambeed" ? 20 : 100),
+        (lessonType === "cashir" ? 15 : lessonType === "cashir_dambeed" ? 20 : 55),
       strong_threshold:
         current?.strong_threshold ??
-        (lessonType === "cashir" ? 7 : lessonType === "cashir_dambeed" ? 14 : 70),
-      subac_starting_score: current?.subac_starting_score ?? 100,
+        (lessonType === "cashir" ? 10.5 : lessonType === "cashir_dambeed" ? 14 : 38.5),
+      subac_starting_score: current?.subac_starting_score ?? 55,
       subac_deduction_per_ayah: current?.subac_deduction_per_ayah ?? 5,
       subac_floor: current?.subac_floor ?? 0,
       effective_from: todayIso,
@@ -225,7 +225,7 @@ export function AdminScoringPage() {
                               Daily starting score
                             </dt>
                             <dd className="font-semibold text-foreground">
-                              {eff?.subac_starting_score ?? 100}
+                              {eff?.subac_starting_score ?? "—"}
                             </dd>
                           </div>
                           <div className="flex justify-between">

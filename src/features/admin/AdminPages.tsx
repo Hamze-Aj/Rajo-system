@@ -125,7 +125,7 @@ export function AdminOverviewPage() {
         }
         footer={
           <span>
-            Scoring defaults: Attendance 10 pts · Cashir /10 · Cashir Dambeed /20 · Subac 100 (−5/Ayah, floor 0)
+            Scoring defaults: Attendance 10 pts · Cashir /15 · Cashir Dambeed /20 · Subac 55 (−5/Ayah, floor 0) · 100 per day
           </span>
         }
       />

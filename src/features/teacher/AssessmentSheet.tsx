@@ -88,7 +88,7 @@ export function AssessmentSheet({
       const defaultScore =
         current.final_score !== null
           ? current.final_score
-          : (rule.strong_threshold ?? rule.max_score ?? 10);
+          : (rule.strong_threshold ?? rule.max_score ?? 0);
       setRawScore(defaultScore);
     }
   }, [open, selectedLesson, student?.student_id, lessons, rules]);
@@ -100,7 +100,7 @@ export function AssessmentSheet({
   const currentLesson = lessons[selectedLesson];
   const currentRule = rules[selectedLesson];
   const minScore = currentRule.min_score ?? 0;
-  const maxScore = currentRule.max_score ?? (selectedLesson === "cashir" ? 10 : 20);
+  const maxScore = currentRule.max_score ?? (selectedLesson === "cashir" ? 15 : 20);
   const strongThreshold = currentRule.strong_threshold ?? Math.ceil(maxScore * 0.7);
   const quickPicks = buildScoreQuickPicks(minScore, maxScore);
 

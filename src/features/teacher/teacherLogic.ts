@@ -175,7 +175,7 @@ export function computeSubacPreview(
   >,
 ): SubacPreview {
   const safeMissed = Math.max(0, Math.floor(Number.isFinite(missedAyahs) ? missedAyahs : 0));
-  const startingScore = rule.subac_starting_score ?? 100;
+  const startingScore = rule.subac_starting_score ?? 55;
   const deductionPerAyah = rule.subac_deduction_per_ayah ?? 5;
   const floor = rule.subac_floor ?? 0;
   const strongThreshold = rule.strong_threshold ?? 70;

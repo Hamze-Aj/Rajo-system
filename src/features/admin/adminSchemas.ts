@@ -108,7 +108,7 @@ export const scoringRuleFormSchema = z
     min_score: z.coerce.number().min(0, "Min score must be ≥ 0"),
     max_score: z.coerce.number().min(1, "Max score must be ≥ 1"),
     strong_threshold: z.coerce.number().min(0, "Strong threshold must be ≥ 0"),
-    subac_starting_score: z.coerce.number().min(1).optional().default(100),
+    subac_starting_score: z.coerce.number().min(1).optional().default(55),
     subac_deduction_per_ayah: z.coerce.number().min(0).optional().default(5),
     subac_floor: z.coerce.number().min(0).optional().default(0),
     effective_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Effective date is required"),
