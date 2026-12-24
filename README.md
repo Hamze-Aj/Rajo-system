@@ -10,6 +10,12 @@ Purpose-built management system for **RAJO Madrasah** (Quran-teaching institutio
 - **Phase 4 (Complete):** Live Teacher mobile-first workflow (Today summary, Daily Attendance, Student Board with live Cashir / Cashir Dambeed / Subac bottom-sheet scoring, Students & Promotions, and Rankings) connected to the Supabase cloud backend.
 - **Phase 5 (Complete):** Full Administrator desktop-first & responsive dashboard (Overview with 30-day trend & level performance, Students CRUD + typed-code deletion, Levels with DB non-overlap enforcement, Promotions, versioned Lesson Requirements & Scoring Rules, Rankings, paginated Reports with retention policy display, Teacher Activity with N/A vs % and per-staff breakdown, Staff Accounts via `admin-users` Edge Function, and Institution Settings) plus Subac quick-pick highlight fix.
 
+- **Phase 6 (Complete):** QA pass. Fixed the 30-day attendance trend (days with no records and non-teaching days now show as gaps, never 0%; migration 8 adds is_teaching_day), the admin sidebar background on long pages (full-height background with a sticky menu), route-level code splitting (teacher phones no longer download admin screens or Recharts), the teacher My Account / Sign Out route (/teacher/account was missing), the teacher student profile route param mismatch (profile stuck on loading), admin Teacher Activity week controls overflowing at 390 px, and a friendly error page with "Try again" when a lazy route chunk fails to load (e.g. offline). pgTAP suite extended to 119 assertions (level non-overlap, Phase 5 admin RPCs admin-only, trend gaps).
+
+## Manual Supabase dashboard step (before production)
+
+- **Leaked password protection** is currently disabled (Supabase security advisor warning auth_leaked_password_protection). It cannot be changed through migrations or the MCP tools. Enable it in the Supabase Dashboard: Authentication -> Sign In / Providers -> Email -> "Prevent use of leaked passwords" (HaveIBeenPwned check). Note: Supabase offers this on paid plans; on the free plan it may be unavailable.
+
 ## Running the Frontend Locally
 
 Requirements: Node.js 20+ and npm 10+.
