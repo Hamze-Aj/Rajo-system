@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand */
+  --color-primary: #14532d;
+  --color-primary-hover: #0f3f23;
+  --color-primary-soft: #e7f2ec;
+  --color-rajo-green: #357a54;
+  --color-secondary: #0d766e;
+  --color-secondary-hover: #095e58;
+  --color-secondary-soft: #e6f4f2;
+  --color-accent: #c8a24a;
+  --color-accent-soft: #f8f1df;
+  --color-brand-mint: #5dca9a;
+
+  /* Surfaces */
+  --color-background: #faf6ee;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5f1e8;
+  --color-border: #e6e0d3;
+
+  /* Text */
+  --color-foreground: #1e293b;
+  --color-muted-foreground: #53616d;
+
+  /* Semantic & Lesson States */
+  --color-strong: #2e7d4f;
+  --color-strong-soft: #e6f4ec;
+  --color-weak: #c2413a;
+  --color-weak-soft: #fbeae9;
+  --color-not-done: #94a3b8;
+  --color-na: #cbd5e1;
+  --color-absent: #e5e7eb;
+  --color-destructive: #b91c1c;
+  --color-destructive-hover: #991b1b;
+
+  /* Radius & Shadows */
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(30 41 59 / 6%), 0 4px 12px rgb(30 41 59 / 5%);
+  --shadow-nav: 0 -2px 12px rgb(30 41 59 / 7%);
+
+  /* Typography */
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Lora", Georgia, serif;
+  --font-arabic: "Noto Naskh Arabic", serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  .font-arabic {
+    font-family: var(--font-arabic);
+  }
+}
+
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
