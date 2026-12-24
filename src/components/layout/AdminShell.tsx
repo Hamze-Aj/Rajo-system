@@ -152,8 +152,10 @@ export function AdminShell() {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-border lg:sticky lg:top-0 lg:block lg:h-screen">
-        {sidebarContent}
+      {/* The aside stretches to the full page height (background never stops
+          partway down long pages); the inner panel stays pinned while scrolling. */}
+      <aside className="hidden w-64 shrink-0 self-stretch border-r border-border bg-surface lg:block">
+        <div className="lg:sticky lg:top-0 lg:h-screen">{sidebarContent}</div>
       </aside>
 
       {/* Mobile Drawer */}

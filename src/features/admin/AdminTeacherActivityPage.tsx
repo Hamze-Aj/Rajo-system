@@ -74,7 +74,7 @@ export function AdminTeacherActivityPage() {
         description="Track daily lesson recording completeness and per-teacher activity across the week."
         badge={<Badge variant="primary">{weekRangeLabel}</Badge>}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               size="sm"
