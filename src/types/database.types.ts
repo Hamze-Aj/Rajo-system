@@ -745,8 +745,9 @@ export type Database = {
         Returns: {
           absent_count: number
           attendance_date: string
+          is_teaching_day: boolean
           present_count: number
-          rate_pct: number
+          rate_pct: number | null
           total_recorded: number
         }[]
       }

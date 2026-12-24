@@ -37,6 +37,10 @@ import {
   formatCompletionStat,
   shiftIsoDate,
 } from "@/features/admin/adminSchemas";
+import {
+  buildTrendChartData,
+  countRecordedTrendDays,
+} from "@/features/admin/trendChart";
 import { formatScore, LESSON_LABELS } from "@/features/teacher/teacherLogic";
 import type {
   AttendanceTrendRow,
@@ -96,16 +100,9 @@ export function AdminOverviewPage() {
     );
   }
 
-  const trendChartData = trend.map((row) => ({
-    date: row.attendance_date.slice(5),
-    fullDate: row.attendance_date,
-    rate: row.rate_pct ?? 0,
-    recorded: row.total_recorded,
-    present: row.present_count,
-    absent: row.absent_count,
-  }));
+  const trendChartData = buildTrendChartData(trend);
 
-  const recordedDaysCount = trend.filter((r) => r.total_recorded > 0).length;
+  const recordedDaysCount = countRecordedTrendDays(trendChartData);
 
   return (
     <div className="space-y-6">
@@ -235,8 +232,15 @@ export function AdminOverviewPage() {
                       present: number;
                       absent: number;
                       recorded: number;
+                      isTeachingDay: boolean;
                     };
-                    if (!p.recorded) return ["No records", "Attendance"];
+                    if (!p.recorded)
+                      return [
+                        p.isTeachingDay ? "No records" : "No records (non-teaching day)",
+                        "Attendance",
+                      ];
+                    if (!p.isTeachingDay)
+                      return ["Non-teaching day", "Attendance"];
                     return [
                       `${value}% (${p.present} present, ${p.absent} absent)`,
                       "Attendance",
@@ -250,6 +254,9 @@ export function AdminOverviewPage() {
                   stroke="#14532d"
                   strokeWidth={2}
                   fill="url(#attFill)"
+                  connectNulls={false}
+                  dot={{ r: 3, fill: "#14532d", strokeWidth: 0 }}
+                  activeDot={{ r: 5 }}
                   isAnimationActive={false}
                 />
               </AreaChart>

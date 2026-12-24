@@ -86,7 +86,7 @@ select lives_ok(
 
 -- Teacher CANNOT write scoring_rules, levels, institution_settings, or students
 select throws_ok(
-  $$ insert into public.levels (name, sort_order, min_chapters, max_chapters) values ('Fake', 99, 0, 1) $$,
+  $$ insert into public.levels (name, sort_order, min_chapters, max_chapters) values ('Fake', 99, 50, 55) $$,
   '42501',
   null,
   'Teacher cannot insert levels'
