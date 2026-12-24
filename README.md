@@ -7,7 +7,8 @@ Purpose-built management system for **RAJO Madrasah** (Quran-teaching institutio
 - **Phase 1 (Complete):** Architecture, schema design, RLS matrix, and phased plan in `docs/PHASE1_ARCHITECTURE.md`.
 - **Phase 2 (Complete):** Supabase PostgreSQL migrations, Row Level Security, scoring & ranking functions, `admin-users` Edge Function, and pgTAP test suite (90/90 passing).
 - **Phase 3 (Complete):** Vite + React + TypeScript + Tailwind CSS v4 application foundation, RAJO design system, typed Supabase client & data layer, email/password auth + password reset + deactivated-user guard, role-based routing, mobile Teacher shell, desktop Admin shell, and shared UI components.
-- **Phase 4–5 (Upcoming):** Live Teacher daily workflow (attendance, student cards, Cashir / Cashir Dambeed / Subac scoring) and Admin management screens.
+- **Phase 4 (Complete):** Live Teacher mobile-first workflow (Today summary, Daily Attendance, Student Board with live Cashir / Cashir Dambeed / Subac bottom-sheet scoring, Students & Promotions, and Rankings) connected to the Supabase cloud backend.
+- **Phase 5 (Upcoming):** Administrator management screens.
 
 ## Running the Frontend Locally
 
@@ -71,4 +72,32 @@ Regenerating TypeScript database types after schema changes:
 
 ```bash
 supabase gen types typescript --local > src/types/database.types.ts
+```
+
+
+## Removing Temporary Test Accounts & Demo Data (Before Production Use)
+
+During Phase 4 verification, two clearly fake test staff accounts (`teacher.test@rajo-madrasah.test` and `admin.test@rajo-madrasah.test`) and 12 demo students (`Demo Student %`) were seeded into the cloud Supabase project. **Remove them before real institutional use** by running the following SQL in the Supabase SQL Editor:
+
+```sql
+begin;
+
+-- 1. Delete demo students (cascades attendance, assessments, subac_entries, level history)
+delete from public.students
+where full_name like 'Demo Student %';
+
+-- 2. Reset the student code sequence if no real students exist yet
+-- select setval('public.student_code_seq', 1, false);
+
+-- 3. Remove temporary Subac test overrides if you want to reconfigure from scratch
+-- delete from public.lesson_requirements where lesson_type = 'subac' and level_id is not null;
+
+-- 4. Delete temporary test staff accounts (cascades public.profiles)
+delete from auth.users
+where email in (
+  'teacher.test@rajo-madrasah.test',
+  'admin.test@rajo-madrasah.test'
+);
+
+commit;
 ```
