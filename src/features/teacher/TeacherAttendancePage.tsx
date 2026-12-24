@@ -3,6 +3,7 @@ import {
   AlertCircle,
   Check,
   CheckCheck,
+  Clock,
   RefreshCw,
   Save,
   Users,
@@ -116,7 +117,7 @@ export function TeacherAttendancePage() {
   const handleSave = async () => {
     if (inFlightRef.current || saving) return;
     if (summary.markedEntries.length === 0) {
-      setSaveError("Mark at least one student Present or Absent before saving.");
+      setSaveError("Mark at least one student Present, Late or Absent before saving.");
       return;
     }
 
@@ -135,7 +136,7 @@ export function TeacherAttendancePage() {
       }).format(new Date());
       setSavedAt(nowLabel);
       toast.success(
-        `Attendance saved (${summary.present} present, ${summary.absent} absent)`,
+        `Attendance saved (${summary.present} present, ${summary.late} late, ${summary.absent} absent)`,
       );
     } catch (err) {
       const message = toFriendlyError(err);
@@ -191,6 +192,7 @@ export function TeacherAttendancePage() {
       {!loading && !loadError && board.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="strong">Present: {summary.present}</Badge>
+          <Badge variant="accent">Late: {summary.late}</Badge>
           <Badge variant="weak">Absent: {summary.absent}</Badge>
           {summary.unmarked > 0 ? (
             <Badge variant="accent">Unmarked: {summary.unmarked}</Badge>
@@ -260,7 +262,18 @@ export function TeacherAttendancePage() {
           {board.map((student) => {
             const status = draft[student.student_id];
             const isPresent = status === "present";
+            const isLate = status === "late";
             const isAbsent = status === "absent";
+            const choose = (next: "present" | "late" | "absent") => {
+              setDraft((prev) =>
+                setStudentAttendanceInDraft(prev, student.student_id, next),
+              );
+              setSavedAt(null);
+            };
+            const baseBtn =
+              "inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl px-2 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60";
+            const idleBtn =
+              "border border-border bg-surface text-foreground hover:bg-surface-muted";
 
             return (
               <Card
@@ -269,9 +282,10 @@ export function TeacherAttendancePage() {
                   "transition-colors",
                   isAbsent && "border-weak/30 bg-weak-soft/20",
                   isPresent && "border-strong/25",
+                  isLate && "border-accent/40",
                 )}
               >
-                <CardContent className="flex items-center justify-between gap-3 p-3.5">
+                <CardContent className="flex flex-col gap-2.5 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-foreground">
                       {student.full_name}
@@ -282,7 +296,7 @@ export function TeacherAttendancePage() {
                   </div>
 
                   <div
-                    className="flex shrink-0 items-center gap-1.5"
+                    className="grid w-full shrink-0 grid-cols-3 gap-1.5 sm:w-auto sm:min-w-[300px]"
                     role="group"
                     aria-label={`Attendance for ${student.full_name}`}
                   >
@@ -290,49 +304,41 @@ export function TeacherAttendancePage() {
                       type="button"
                       aria-pressed={isPresent}
                       disabled={saving}
-                      onClick={() => {
-                        setDraft((prev) =>
-                          setStudentAttendanceInDraft(
-                            prev,
-                            student.student_id,
-                            "present",
-                          ),
-                        );
-                        setSavedAt(null);
-                      }}
+                      onClick={() => choose("present")}
                       className={cn(
-                        "inline-flex min-h-11 min-w-[82px] items-center justify-center gap-1 rounded-xl px-3 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-                        isPresent
-                          ? "bg-strong text-white shadow-xs"
-                          : "border border-border bg-surface text-foreground hover:bg-surface-muted",
+                        baseBtn,
+                        isPresent ? "bg-strong text-white shadow-xs" : idleBtn,
                       )}
                     >
-                      <Check className="h-4 w-4" />
+                      <Check className="h-4 w-4 shrink-0" />
                       Present
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-pressed={isLate}
+                      disabled={saving}
+                      onClick={() => choose("late")}
+                      className={cn(
+                        baseBtn,
+                        isLate ? "bg-accent text-foreground shadow-xs" : idleBtn,
+                      )}
+                    >
+                      <Clock className="h-4 w-4 shrink-0" />
+                      Late
                     </button>
 
                     <button
                       type="button"
                       aria-pressed={isAbsent}
                       disabled={saving}
-                      onClick={() => {
-                        setDraft((prev) =>
-                          setStudentAttendanceInDraft(
-                            prev,
-                            student.student_id,
-                            "absent",
-                          ),
-                        );
-                        setSavedAt(null);
-                      }}
+                      onClick={() => choose("absent")}
                       className={cn(
-                        "inline-flex min-h-11 min-w-[80px] items-center justify-center gap-1 rounded-xl px-3 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-weak/40",
-                        isAbsent
-                          ? "bg-weak text-white shadow-xs"
-                          : "border border-border bg-surface text-foreground hover:bg-surface-muted",
+                        baseBtn,
+                        isAbsent ? "bg-weak text-white shadow-xs" : idleBtn,
                       )}
                     >
-                      <X className="h-4 w-4" />
+                      <X className="h-4 w-4 shrink-0" />
                       Absent
                     </button>
                   </div>

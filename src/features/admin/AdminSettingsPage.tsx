@@ -48,6 +48,7 @@ export function AdminSettingsPage() {
       teacher_edit_window_days: 1,
       attendance_present_points: 10,
       attendance_absent_points: 0,
+      attendance_late_deduction: 3,
       ranking_tie_method: "dense_rank",
       absent_in_rankings: true,
     },
@@ -67,6 +68,7 @@ export function AdminSettingsPage() {
         teacher_edit_window_days: data.teacher_edit_window_days,
         attendance_present_points: data.attendance_present_points,
         attendance_absent_points: data.attendance_absent_points,
+        attendance_late_deduction: data.attendance_late_deduction ?? 3,
         ranking_tie_method:
           data.ranking_tie_method === "rank" ? "rank" : "dense_rank",
         absent_in_rankings: data.absent_in_rankings,
@@ -102,6 +104,7 @@ export function AdminSettingsPage() {
         teacher_edit_window_days: parsed.teacher_edit_window_days,
         attendance_present_points: parsed.attendance_present_points,
         attendance_absent_points: parsed.attendance_absent_points,
+        attendance_late_deduction: parsed.attendance_late_deduction,
         ranking_tie_method: parsed.ranking_tie_method,
         absent_in_rankings: parsed.absent_in_rankings,
       });

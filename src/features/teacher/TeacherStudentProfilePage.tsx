@@ -26,7 +26,7 @@ import {
   type StudentProfileData,
 } from "@/lib/api";
 import { toFriendlyError } from "@/lib/errors";
-import { formatScore, LESSON_LABELS } from "@/features/teacher/teacherLogic";
+import { formatScore, isAttended, LESSON_LABELS } from "@/features/teacher/teacherLogic";
 
 export function TeacherStudentProfilePage() {
   const { studentId: id } = useParams<{ studentId: string }>();
@@ -116,8 +116,11 @@ export function TeacherStudentProfilePage() {
     data;
   const levelMap = new Map(levels.map((lv) => [lv.id, lv.name]));
 
-  const daysPresent = recentPoints.filter(
-    (p) => p.attendance_status === "present",
+  const daysPresent = recentPoints.filter((p) =>
+    isAttended(p.attendance_status),
+  ).length;
+  const daysLate = recentPoints.filter(
+    (p) => p.attendance_status === "late",
   ).length;
   const daysAbsent = recentPoints.filter(
     (p) => p.attendance_status === "absent",
@@ -229,15 +232,15 @@ export function TeacherStudentProfilePage() {
       {/* Basic stats (last 30 recorded days) */}
       <div className="grid grid-cols-2 gap-3">
         <StatCard
-          label="Days Present"
+          label="Days Attended"
           value={daysPresent}
-          helper={`${daysAbsent} absent (last 30 records)`}
+          helper={`${daysLate} late · ${daysAbsent} absent (last 30 records)`}
           tone="strong"
         />
         <StatCard
           label="Total Points"
           value={formatScore(totalPoints)}
-          helper={`Avg ${avgPoints.toFixed(1)} / present day`}
+          helper={`Avg ${avgPoints.toFixed(1)} / attended day`}
           tone="primary"
         />
       </div>

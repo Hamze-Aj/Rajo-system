@@ -49,6 +49,7 @@ export function AdminScoringPage() {
   );
   const [presentPts, setPresentPts] = React.useState<number>(10);
   const [absentPts, setAbsentPts] = React.useState<number>(0);
+  const [lateDeduction, setLateDeduction] = React.useState<number>(3);
   const [savingAttPts, setSavingAttPts] = React.useState(false);
 
   const [loading, setLoading] = React.useState(true);
@@ -70,6 +71,7 @@ export function AdminScoringPage() {
       if (inst) {
         setPresentPts(inst.attendance_present_points);
         setAbsentPts(inst.attendance_absent_points);
+        setLateDeduction(inst.attendance_late_deduction ?? 3);
       }
     } catch (err) {
       setError(toFriendlyError(err));
@@ -160,6 +162,7 @@ export function AdminScoringPage() {
       const updated = await updateInstitutionSettings({
         attendance_present_points: Number(presentPts),
         attendance_absent_points: Number(absentPts),
+        attendance_late_deduction: Number(lateDeduction),
       });
       setSettings(updated);
       toast.success("Attendance point values updated");
@@ -317,6 +320,22 @@ export function AdminScoringPage() {
                     onChange={(e) => setAbsentPts(Number(e.target.value))}
                     className="mt-1"
                   />
+                </div>
+                <div className="w-44">
+                  <Label htmlFor="att-late-deduction">Late deduction</Label>
+                  <Input
+                    id="att-late-deduction"
+                    type="number"
+                    min={0}
+                    max={100}
+                    step="0.5"
+                    value={lateDeduction}
+                    onChange={(e) => setLateDeduction(Number(e.target.value))}
+                    className="mt-1"
+                  />
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Late = {Math.max(0, Number(presentPts) - Number(lateDeduction))} pts
+                  </p>
                 </div>
                 <Button type="submit" disabled={savingAttPts}>
                   <Save className="mr-2 h-4 w-4" />

@@ -26,6 +26,7 @@ import {
   formatScore,
   getEditableDates,
   getLessonBadgeState,
+  isAttended,
   getStudentCardState,
   LESSON_LABELS,
   LESSON_ORDER,
@@ -136,7 +137,7 @@ export function TeacherBoardPage() {
     const paramId = searchParams.get("student");
     if (!paramId || board.length === 0) return;
     const match = board.find((r) => r.student_id === paramId);
-    if (match && match.attendance_status === "present") {
+    if (match && isAttended(match.attendance_status)) {
       setActiveStudentId(match.student_id);
       setSearchParams({}, { replace: true });
     }
@@ -170,7 +171,7 @@ export function TeacherBoardPage() {
     return board.filter((row) => {
       if (filterMode === "missing") {
         if (
-          row.attendance_status !== "present" ||
+          !isAttended(row.attendance_status) ||
           row.missing_required_count === 0
         ) {
           return false;
@@ -198,7 +199,7 @@ export function TeacherBoardPage() {
     (r) => r.attendance_status === null,
   ).length;
   const missingCount = board.filter(
-    (r) => r.attendance_status === "present" && r.missing_required_count > 0,
+    (r) => isAttended(r.attendance_status) && r.missing_required_count > 0,
   ).length;
   const dateOptions = React.useMemo(
     () => getEditableDates(todayIso, editWindowDays),
@@ -354,6 +355,7 @@ export function TeacherBoardPage() {
             const { state: cardState, interactive } = getStudentCardState(row);
             const isAbsent = cardState === "absent";
             const isPending = cardState === "attendance_pending";
+            const isLate = row.attendance_status === "late";
 
             return (
               <button
@@ -414,9 +416,16 @@ export function TeacherBoardPage() {
                         Pending
                       </Badge>
                     ) : (
-                      <span className="text-[11px] font-semibold text-primary">
-                        · {formatScore(row.daily_points)} pts
-                      </span>
+                      <>
+                        {isLate ? (
+                          <Badge variant="accent" className="px-1.5 py-0 text-[10px]">
+                            Late
+                          </Badge>
+                        ) : null}
+                        <span className="text-[11px] font-semibold text-primary">
+                          · {formatScore(row.daily_points)} pts
+                        </span>
+                      </>
                     )}
                   </div>
                 </div>

@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 import { toFriendlyError } from "@/lib/errors";
 import {
   annotateRankingTies,
+  formatRankingSubac,
   formatScore,
 } from "@/features/teacher/teacherLogic";
 import type { Level, RankingRow } from "@/types/database.types";
@@ -221,10 +222,8 @@ export function TeacherRankingsPage() {
                       <p className="mt-1 text-[11px] text-muted-foreground">
                         Att {formatScore(row.attendance_points)} · Cashir{" "}
                         {formatScore(row.cashir_points)} · Dambeed{" "}
-                        {formatScore(row.cashir_dambeed_points)}
-                        {row.subac_points > 0
-                          ? ` · Subac ${formatScore(row.subac_points)}`
-                          : ""}
+                        {formatScore(row.cashir_dambeed_points)} ·{" "}
+                        {formatRankingSubac(row, period)}
                       </p>
                     </div>
                   </div>

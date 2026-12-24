@@ -8,6 +8,7 @@ export interface TrendChartPoint {
   recorded: number;
   present: number;
   absent: number;
+  late: number;
   isTeachingDay: boolean;
 }
 
@@ -34,6 +35,7 @@ export function buildTrendChartData(
       recorded,
       present: row.present_count ?? 0,
       absent: row.absent_count ?? 0,
+      late: row.late_count ?? 0,
       isTeachingDay,
     };
   });

@@ -234,29 +234,30 @@ export function summarizeAttendanceDraft(
   studentIds: string[],
 ): {
   present: number;
+  late: number;
   absent: number;
   unmarked: number;
   markedEntries: { student_id: string; status: AttendanceStatus }[];
 } {
   let present = 0;
+  let late = 0;
   let absent = 0;
   let unmarked = 0;
   const markedEntries: { student_id: string; status: AttendanceStatus }[] = [];
 
   for (const id of studentIds) {
     const status = draft[id];
-    if (status === "present") {
-      present += 1;
-      markedEntries.push({ student_id: id, status });
-    } else if (status === "absent") {
-      absent += 1;
+    if (status === "present" || status === "late" || status === "absent") {
+      if (status === "present") present += 1;
+      else if (status === "late") late += 1;
+      else absent += 1;
       markedEntries.push({ student_id: id, status });
     } else {
       unmarked += 1;
     }
   }
 
-  return { present, absent, unmarked, markedEntries };
+  return { present, late, absent, unmarked, markedEntries };
 }
 
 export function annotateRankingTies(
@@ -311,4 +312,24 @@ export function buildScoreQuickPicks(minScore: number, maxScore: number): number
     picks.push(maxScore);
   }
   return picks;
+}
+
+/** Late and present students are both "attended" and can be assessed. */
+export function isAttended(status: AttendanceStatus | null | undefined): boolean {
+  return status === "present" || status === "late";
+}
+
+/**
+ * Subac text for ranking rows.
+ * Daily: "Subac N/A" when not required, "Subac —" when required but not assessed,
+ * otherwise the remaining Subac points (e.g. "Subac 55").
+ * Weekly/monthly: the sum of Subac points, or "Subac N/A" if never required in the period.
+ */
+export function formatRankingSubac(
+  row: Pick<RankingRow, "subac_points" | "subac_required" | "subac_assessed">,
+  period: "daily" | "weekly" | "monthly",
+): string {
+  if (!row.subac_required) return "Subac N/A";
+  if (period === "daily" && !row.subac_assessed) return "Subac —";
+  return `Subac ${formatScore(row.subac_points)}`;
 }

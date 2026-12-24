@@ -34,6 +34,7 @@ export interface AdminOverviewData {
   };
   attendance_today: {
     present: number;
+    late?: number;
     absent: number;
     total_recorded: number;
     rate_pct: number | null;
@@ -594,6 +595,7 @@ export async function updateInstitutionSettings(
       | "teaching_days"
       | "attendance_present_points"
       | "attendance_absent_points"
+      | "attendance_late_deduction"
       | "teacher_edit_window_days"
       | "ranking_tie_method"
       | "absent_in_rankings"

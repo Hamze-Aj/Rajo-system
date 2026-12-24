@@ -154,6 +154,7 @@ export const settingsFormSchema = z.object({
   teacher_edit_window_days: z.coerce.number().int().min(0).max(30),
   attendance_present_points: z.coerce.number().min(0).max(100),
   attendance_absent_points: z.coerce.number().min(0).max(100),
+  attendance_late_deduction: z.coerce.number().min(0).max(100),
   ranking_tie_method: z.enum(["dense_rank", "rank"]),
   absent_in_rankings: z.boolean(),
 });

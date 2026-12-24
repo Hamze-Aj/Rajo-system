@@ -259,7 +259,9 @@ export function AdminReportsPage() {
                           variant={
                             row.attendance_status === "present"
                               ? "strong"
-                              : "muted"
+                              : row.attendance_status === "late"
+                                ? "accent"
+                                : "muted"
                           }
                         >
                           {row.attendance_status}
@@ -317,7 +319,7 @@ export function AdminReportsPage() {
                 <tr>
                   <th className="px-4 py-3 font-medium">Student</th>
                   <th className="px-4 py-3 font-medium">Level</th>
-                  <th className="px-4 py-3 font-medium">Present / Absent</th>
+                  <th className="px-4 py-3 font-medium">Present / Late / Absent</th>
                   <th className="px-4 py-3 font-medium">Attendance %</th>
                   <th className="px-4 py-3 font-medium">Avg / Day</th>
                   <th className="px-4 py-3 text-right font-medium">
@@ -343,7 +345,7 @@ export function AdminReportsPage() {
                       {row.level_name}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {row.present_days} / {row.absent_days}
+                      {row.present_days} / {row.late_days ?? 0} / {row.absent_days}
                     </td>
                     <td className="px-4 py-3">
                       {row.attendance_rate_pct !== null

@@ -222,6 +222,7 @@ export type Database = {
         Row: {
           absent_in_rankings: boolean
           attendance_absent_points: number
+          attendance_late_deduction: number
           attendance_present_points: number
           auto_delete_enabled: boolean
           id: number
@@ -238,6 +239,7 @@ export type Database = {
         Insert: {
           absent_in_rankings?: boolean
           attendance_absent_points?: number
+          attendance_late_deduction?: number
           attendance_present_points?: number
           auto_delete_enabled?: boolean
           id?: number
@@ -253,6 +255,7 @@ export type Database = {
         Update: {
           absent_in_rankings?: boolean
           attendance_absent_points?: number
+          attendance_late_deduction?: number
           attendance_present_points?: number
           auto_delete_enabled?: boolean
           id?: number
@@ -744,6 +747,7 @@ export type Database = {
         Args: { p_anchor_date?: string; p_days?: number }
         Returns: {
           absent_count: number
+          late_count: number
           attendance_date: string
           is_teaching_day: boolean
           present_count: number
@@ -810,6 +814,7 @@ export type Database = {
         Args: { p_from: string; p_to: string }
         Returns: {
           absent_count: number
+          late_count: number
           active_students: number
           attendance_rate_pct: number
           avg_daily_points: number
@@ -854,6 +859,7 @@ export type Database = {
         }
         Returns: {
           absent_days: number
+          late_days: number
           attendance_rate_pct: number
           avg_daily_points: number
           full_name: string
@@ -948,6 +954,9 @@ export type Database = {
           student_id: string
           subac_points: number
           total_points: number
+          subac_required: boolean
+          subac_assessed: boolean
+          days_late: number
         }[]
       }
       rpc_record_subac_entry: {
@@ -1080,6 +1089,7 @@ export type Database = {
         Args: { p_anchor_date?: string }
         Returns: {
           absent_students: number
+          late_students: number
           activity_date: string
           cashir_completed: number
           cashir_dambeed_completed: number
@@ -1129,7 +1139,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "teacher"
-      attendance_status: "present" | "absent"
+      attendance_status: "present" | "late" | "absent"
       lesson_type: "cashir" | "cashir_dambeed" | "subac"
       promotion_status: "pending" | "approved" | "rejected"
       requirement_mode: "daily" | "weekdays" | "weekly_target" | "not_required"
@@ -1262,7 +1272,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "teacher"],
-      attendance_status: ["present", "absent"],
+      attendance_status: ["present", "late", "absent"],
       lesson_type: ["cashir", "cashir_dambeed", "subac"],
       promotion_status: ["pending", "approved", "rejected"],
       requirement_mode: ["daily", "weekdays", "weekly_target", "not_required"],

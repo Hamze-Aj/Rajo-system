@@ -143,7 +143,7 @@ export function AdminOverviewPage() {
           }
           helper={
             overview.attendance_today.total_recorded > 0
-              ? `${overview.attendance_today.present} present · ${overview.attendance_today.absent} absent`
+              ? `${overview.attendance_today.present} present · ${overview.attendance_today.late ?? 0} late · ${overview.attendance_today.absent} absent`
               : "No attendance recorded yet today"
           }
           icon={<CalendarCheck2 className="h-5 w-5" />}
@@ -230,6 +230,7 @@ export function AdminOverviewPage() {
                   formatter={(value: number, _name, item) => {
                     const p = item.payload as {
                       present: number;
+                      late?: number;
                       absent: number;
                       recorded: number;
                       isTeachingDay: boolean;
@@ -242,7 +243,7 @@ export function AdminOverviewPage() {
                     if (!p.isTeachingDay)
                       return ["Non-teaching day", "Attendance"];
                     return [
-                      `${value}% (${p.present} present, ${p.absent} absent)`,
+                      `${value}% (${p.present} present, ${p.late ?? 0} late, ${p.absent} absent)`,
                       "Attendance",
                     ];
                   }}
@@ -269,7 +270,7 @@ export function AdminOverviewPage() {
             Today&apos;s Lesson Completion
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Completed vs required among present students
+            Completed vs required among present and late students
           </p>
 
           <div className="mt-4 space-y-4">

@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CheckCircle2,
   ClipboardCheck,
+  Clock,
   LayoutGrid,
   Users,
 } from "lucide-react";
@@ -24,6 +25,7 @@ import {
   toIsoDateInZone,
 } from "@/lib/dates";
 import { toFriendlyError } from "@/lib/errors";
+import { isAttended } from "@/features/teacher/teacherLogic";
 import { useAuthStore } from "@/stores/authStore";
 import type { TeacherBoardRow } from "@/types/database.types";
 
@@ -63,6 +65,9 @@ export function TeacherTodayPage() {
   const presentCount = board.filter(
     (r) => r.attendance_status === "present",
   ).length;
+  const lateCount = board.filter(
+    (r) => r.attendance_status === "late",
+  ).length;
   const absentCount = board.filter(
     (r) => r.attendance_status === "absent",
   ).length;
@@ -74,7 +79,7 @@ export function TeacherTodayPage() {
     0,
   );
   const studentsMissingLessons = board.filter(
-    (r) => r.attendance_status === "present" && r.missing_required_count > 0,
+    (r) => isAttended(r.attendance_status) && r.missing_required_count > 0,
   );
   const attendanceTaken = board.length > 0 && pendingAttendanceCount === 0;
 
@@ -105,10 +110,10 @@ export function TeacherTodayPage() {
               </h2>
               <p className="text-sm text-white/85">
                 {attendanceTaken
-                  ? `${presentCount} present and ${absentCount} absent today. Open the board to record lessons.`
+                  ? `${presentCount} present, ${lateCount} late and ${absentCount} absent today. Open the board to record lessons.`
                   : pendingAttendanceCount > 0
                     ? `${pendingAttendanceCount} of ${board.length} active students still need attendance marked.`
-                    : "Mark present and absent students before recording lessons."}
+                    : "Mark present, late and absent students before recording lessons."}
               </p>
             </div>
           </div>
@@ -170,6 +175,13 @@ export function TeacherTodayPage() {
               icon={<CheckCircle2 className="h-4 w-4" />}
             />
             <StatCard
+              label="Late"
+              value={lateCount}
+              helper="Attended, −3 pts"
+              tone={lateCount > 0 ? "accent" : "default"}
+              icon={<Clock className="h-4 w-4" />}
+            />
+            <StatCard
               label="Absent"
               value={absentCount}
               helper={
@@ -186,13 +198,12 @@ export function TeacherTodayPage() {
               helper={
                 studentsMissingLessons.length > 0
                   ? `Across ${studentsMissingLessons.length} students`
-                  : presentCount > 0
+                  : presentCount + lateCount > 0
                     ? "All required lessons done"
                     : "Mark attendance first"
               }
               tone={missingLessonsTotal > 0 ? "accent" : "strong"}
               icon={<AlertCircle className="h-4 w-4" />}
-              className="col-span-2"
             />
           </div>
 
@@ -205,7 +216,7 @@ export function TeacherTodayPage() {
                     Remaining Required Lessons
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    Present students who still have unassessed required lessons
+                    Present and late students who still have unassessed required lessons
                   </p>
                 </div>
                 <Link
@@ -219,9 +230,9 @@ export function TeacherTodayPage() {
 
               {studentsMissingLessons.length === 0 ? (
                 <div className="rounded-xl bg-surface-muted/60 px-3.5 py-4 text-center text-sm text-muted-foreground">
-                  {presentCount === 0
+                  {presentCount + lateCount === 0
                     ? "Take attendance to see today's required lessons."
-                    : "Every present student has completed today's required lessons."}
+                    : "Every present or late student has completed today's required lessons."}
                 </div>
               ) : (
                 <ul className="divide-y divide-border/70">

@@ -52,7 +52,11 @@ export function AdminTeacherActivityPage() {
     void loadData();
   }, [loadData]);
 
-  const totalPresent = weekRows.reduce((a, r) => a + r.present_students, 0);
+  const totalPresent = weekRows.reduce(
+    (a, r) => a + r.present_students + (r.late_students ?? 0),
+    0,
+  );
+  const totalLate = weekRows.reduce((a, r) => a + (r.late_students ?? 0), 0);
   const totalAssessed = weekRows.reduce(
     (a, r) => a + r.present_students_assessed,
     0,
@@ -121,9 +125,9 @@ export function AdminTeacherActivityPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-3">
             <StatCard
-              label="Present Student-Days"
+              label="Attended Student-Days"
               value={totalPresent}
-              helper={`${totalAssessed} assessed (at least 1 lesson)`}
+              helper={`${totalLate} late · ${totalAssessed} assessed (at least 1 lesson)`}
               tone="primary"
             />
             <StatCard
@@ -156,7 +160,7 @@ export function AdminTeacherActivityPage() {
                 <thead className="border-b border-border bg-surface-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3 font-medium">Day</th>
-                    <th className="px-4 py-3 font-medium">Present / Absent</th>
+                    <th className="px-4 py-3 font-medium">Present / Late / Absent</th>
                     <th className="px-4 py-3 font-medium">Assessed</th>
                     <th className="px-4 py-3 font-medium">Cashir</th>
                     <th className="px-4 py-3 font-medium">Cashir Dambeed</th>
@@ -195,11 +199,11 @@ export function AdminTeacherActivityPage() {
                           </p>
                         </td>
                         <td className="px-4 py-3 text-muted-foreground">
-                          {row.present_students} / {row.absent_students}
+                          {row.present_students} / {row.late_students ?? 0} / {row.absent_students}
                         </td>
                         <td className="px-4 py-3 text-foreground">
-                          {row.present_students > 0
-                            ? `${row.present_students_assessed} / ${row.present_students}`
+                          {row.present_students + (row.late_students ?? 0) > 0
+                            ? `${row.present_students_assessed} / ${row.present_students + (row.late_students ?? 0)}`
                             : "—"}
                         </td>
                         <td className="px-4 py-3">

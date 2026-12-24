@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { fetchActiveLevels, fetchRankings } from "@/lib/api";
 import { toIsoDateInZone } from "@/lib/dates";
 import { toFriendlyError } from "@/lib/errors";
-import { formatScore } from "@/features/teacher/teacherLogic";
+import { formatRankingSubac, formatScore } from "@/features/teacher/teacherLogic";
 import type { Level, RankingRow } from "@/types/database.types";
 
 type Period = "daily" | "weekly" | "monthly";
@@ -210,7 +210,9 @@ export function AdminRankingsPage() {
                     <td className="px-4 py-3">
                       {formatScore(r.cashir_dambeed_points)}
                     </td>
-                    <td className="px-4 py-3">{formatScore(r.subac_points)}</td>
+                    <td className="px-4 py-3">
+                      {formatRankingSubac(r, period).replace(/^Subac /, "")}
+                    </td>
                     <td className="px-4 py-3 text-right font-display font-bold text-primary">
                       {formatScore(r.total_points)}
                     </td>
