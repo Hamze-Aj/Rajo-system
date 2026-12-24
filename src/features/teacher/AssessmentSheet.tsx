@@ -427,22 +427,27 @@ export function AssessmentSheet({
                   Quick pick missed Ayahs
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {SUBAC_QUICK_PICKS.map((count) => (
-                    <button
-                      key={count}
-                      type="button"
-                      disabled={saving}
-                      onClick={() => setMissedAyahs(count)}
-                      className={cn(
-                        "min-h-10 min-w-10 rounded-xl px-3 text-sm font-semibold transition-colors",
-                        missedAyahs === count
-                          ? "bg-primary text-white"
-                          : "border border-border bg-surface text-foreground hover:bg-surface-muted",
-                      )}
-                    >
-                      {count}
-                    </button>
-                  ))}
+                  {SUBAC_QUICK_PICKS.map((count) => {
+                    const isSelected = Number(missedAyahs) === count;
+                    return (
+                      <button
+                        key={count}
+                        type="button"
+                        aria-pressed={isSelected}
+                        data-selected={isSelected ? "true" : "false"}
+                        disabled={saving}
+                        onClick={() => setMissedAyahs(count)}
+                        className={cn(
+                          "min-h-10 min-w-10 rounded-xl border px-3 text-sm font-semibold",
+                          isSelected
+                            ? "border-primary bg-primary text-white"
+                            : "border-border bg-surface text-foreground hover:bg-surface-muted",
+                        )}
+                      >
+                        {count}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
