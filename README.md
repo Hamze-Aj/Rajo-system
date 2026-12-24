@@ -1,12 +1,48 @@
 # RAJO Madrasah
 
-Purpose-built management system for RAJO Madrasah (Quran-teaching institution).
+Purpose-built management system for **RAJO Madrasah** (Quran-teaching institution).
 
 ## Architecture & Phase Status
 
 - **Phase 1 (Complete):** Architecture, schema design, RLS matrix, and phased plan in `docs/PHASE1_ARCHITECTURE.md`.
-- **Phase 2 (Complete):** Supabase PostgreSQL migrations, Row Level Security, scoring & ranking functions, `admin-users` Edge Function, and pgTAP test suite.
-- **Phase 3+ (Upcoming):** React + TypeScript + Vite frontend (Teacher mobile-first workflow & Admin dashboard).
+- **Phase 2 (Complete):** Supabase PostgreSQL migrations, Row Level Security, scoring & ranking functions, `admin-users` Edge Function, and pgTAP test suite (90/90 passing).
+- **Phase 3 (Complete):** Vite + React + TypeScript + Tailwind CSS v4 application foundation, RAJO design system, typed Supabase client & data layer, email/password auth + password reset + deactivated-user guard, role-based routing, mobile Teacher shell, desktop Admin shell, and shared UI components.
+- **Phase 4–5 (Upcoming):** Live Teacher daily workflow (attendance, student cards, Cashir / Cashir Dambeed / Subac scoring) and Admin management screens.
+
+## Running the Frontend Locally
+
+Requirements: Node.js 20+ and npm 10+.
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Configure environment variables
+cp .env.example .env.local
+# Edit .env.local with your Supabase URL and publishable/anon key
+
+# 3. Start the dev server
+npm run dev
+```
+
+### Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start Vite development server |
+| `npm run build` | Type-check and build production bundle (`dist/`) |
+| `npm run typecheck` | Run strict TypeScript check (`tsc --noEmit`) |
+| `npm run lint` | Run ESLint across the codebase |
+| `npm test` | Run Vitest unit and component tests |
+| `npm run preview` | Preview the production build locally |
+
+## Environment Variables
+
+Copy `.env.example` to `.env.local` (never commit `.env.local`):
+
+- `VITE_SUPABASE_URL` — Supabase project URL (e.g. `http://127.0.0.1:54321` for local Supabase CLI, or your hosted `https://<ref>.supabase.co`).
+- `VITE_SUPABASE_PUBLISHABLE_KEY` — Supabase publishable (or anon) key. **Never** put the `service_role` key in any `VITE_` variable.
+- Edge Function secrets (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) are configured server-side only via `supabase secrets set`.
 
 ## Backend Layout (`supabase/`)
 
@@ -21,20 +57,18 @@ Purpose-built management system for RAJO Madrasah (Quran-teaching institution).
 - `supabase/functions/admin-users/index.ts` — Admin-only Edge Function for creating/updating staff accounts and resetting passwords.
 - `supabase/tests/*.sql` — pgTAP test suites verifying schema, RLS, scoring/Subac, lesson states, rankings/promotions, completion/activity, and cascade deletion.
 
-## Environment Variables
+## Running Local Supabase & Database Tests
 
-Copy `.env.example` to `.env.local` when setting up the frontend (Phase 3):
-
-- `VITE_SUPABASE_URL` — Supabase project URL.
-- `VITE_SUPABASE_PUBLISHABLE_KEY` — Supabase publishable (or anon) key. **Never** put the service-role key in any `VITE_` variable.
-- Edge Function secrets (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) are configured server-side via `supabase secrets set`.
-
-## Running Database Tests Locally
-
-With Supabase CLI + Docker:
+On a machine with Docker and the Supabase CLI:
 
 ```bash
 supabase start
 supabase db reset
 supabase test db
+```
+
+Regenerating TypeScript database types after schema changes:
+
+```bash
+supabase gen types typescript --local > src/types/database.types.ts
 ```
