@@ -663,3 +663,21 @@ The institution changed the daily scoring so that every student can earn at most
 - Subac still counts only for levels where an administrator has enabled it (`lesson_requirements`). A student in a level without Subac can reach at most 45 per day unless Subac is enabled for that level.
 - Applied as new effective-dated `scoring_rules` versions (effective 2026-12-24) in migration `20261224000009_scoring_100_point_day.sql`. Earlier versions remain, and existing assessments keep their recorded rule version and max score, so history is not rewritten.
 - Unchanged: dense_rank ties, versioned/effective-dated configuration, admin editability of all values.
+
+---
+
+## 15. Ranking Subac Display and Late Attendance (Confirmed 2026-12-24)
+
+### Subac on ranking cards
+- Ranking rows (teacher Rankings cards and the admin Rankings table; daily, weekly and monthly; overall and by level) show the Subac points next to attendance, Cashir and Cashir Dambeed: `Att 10 · Cashir 15 · Dambeed 20 · Subac 55`.
+- The Subac value is the remaining Subac points (starting score minus 5 per missed Ayah, floor 0; 55 under the 100-point day).
+- Daily: `Subac N/A` when Subac is not required for the student's level that day; `Subac —` when it is required but not yet assessed; otherwise the remaining points.
+- Weekly/monthly: the sum of Subac points over the period; `Subac N/A` only if Subac was never required in that period.
+- `rpc_rankings` returns `subac_required` and `subac_assessed` (plus `days_late`) for this display.
+
+### Late attendance
+- Attendance statuses: `present` (10 pts), `late` (present points minus the late deduction: 10 − 3 = 7 pts), `absent` (0 pts).
+- The late deduction is stored in `institution_settings.attendance_late_deduction` (default 3), next to the present/absent points, and is editable by admins on the Scoring page. Like the other attendance points it is not versioned and applies to attendance saved afterwards.
+- Late students are treated like present students: they can be assessed, their required lessons count, they appear normally on the board with a small "Late" marker, and they count as attended in attendance rates. Late counts are shown next to present/absent counts (teacher Today and Attendance, admin overview, trend tooltip, Teacher Activity, Reports).
+- Changing present ↔ late is allowed and recomputes the stored points. Changing late → absent follows the present → absent rule: blocked when assessments exist unless an administrator uses attendance correction.
+- Teacher attendance uses a three-way Present / Late / Absent control; "Mark all present" still marks everyone present.
