@@ -1,658 +1,1173 @@
-// Typed Supabase database definitions matching supabase/migrations/20261224000001..05.
-// Regenerate with `supabase gen types typescript --local > src/types/database.types.ts`
-// whenever migrations change in a Docker-enabled environment.
-
 export type Json =
   | string
   | number
   | boolean
   | null
   | { [key: string]: Json | undefined }
-  | Json[];
+  | Json[]
 
-export type AppRole = "admin" | "teacher";
-export type StudentStatus = "active" | "inactive" | "graduated" | "suspended";
-export type AttendanceStatus = "present" | "absent";
-export type LessonType = "cashir" | "cashir_dambeed" | "subac";
-export type RequirementMode =
-  | "daily"
-  | "weekdays"
-  | "weekly_target"
-  | "not_required";
-export type PromotionStatus = "pending" | "approved" | "rejected";
-export type LessonState =
-  | "attendance_pending"
-  | "absent"
-  | "not_required"
-  | "not_done"
-  | "completed";
-export type PerformanceBand = "strong" | "weak" | "neutral";
-
-export interface Database {
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.2"
+  }
   public: {
     Tables: {
-      profiles: {
-        Row: {
-          id: string;
-          full_name: string;
-          role: AppRole;
-          is_active: boolean;
-          phone: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id: string;
-          full_name: string;
-          role?: AppRole;
-          is_active?: boolean;
-          phone?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          full_name?: string;
-          role?: AppRole;
-          is_active?: boolean;
-          phone?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
-      levels: {
-        Row: {
-          id: string;
-          name: string;
-          sort_order: number;
-          min_chapters: number;
-          max_chapters: number;
-          is_active: boolean;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          name: string;
-          sort_order: number;
-          min_chapters: number;
-          max_chapters: number;
-          is_active?: boolean;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          name?: string;
-          sort_order?: number;
-          min_chapters?: number;
-          max_chapters?: number;
-          is_active?: boolean;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
-      institution_settings: {
-        Row: {
-          id: number;
-          timezone: string;
-          week_start_day: number;
-          teaching_days: number[];
-          attendance_present_points: number;
-          attendance_absent_points: number;
-          teacher_edit_window_days: number;
-          ranking_tie_method: "dense_rank" | "rank";
-          absent_in_rankings: boolean;
-          retention_months: number | null;
-          updated_by: string | null;
-          updated_at: string;
-        };
-        Insert: {
-          id?: number;
-          timezone?: string;
-          week_start_day?: number;
-          teaching_days?: number[];
-          attendance_present_points?: number;
-          attendance_absent_points?: number;
-          teacher_edit_window_days?: number;
-          ranking_tie_method?: "dense_rank" | "rank";
-          absent_in_rankings?: boolean;
-          retention_months?: number | null;
-          updated_by?: string | null;
-          updated_at?: string;
-        };
-        Update: {
-          id?: number;
-          timezone?: string;
-          week_start_day?: number;
-          teaching_days?: number[];
-          attendance_present_points?: number;
-          attendance_absent_points?: number;
-          teacher_edit_window_days?: number;
-          ranking_tie_method?: "dense_rank" | "rank";
-          absent_in_rankings?: boolean;
-          retention_months?: number | null;
-          updated_by?: string | null;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
-      students: {
-        Row: {
-          id: string;
-          student_code: string;
-          full_name: string;
-          date_of_birth: string | null;
-          age_at_enrollment: number | null;
-          guardian_name: string;
-          guardian_phone: string;
-          enrollment_date: string;
-          current_level_id: string;
-          chapters_completed: number;
-          previous_progress_note: string | null;
-          status: StudentStatus;
-          created_by: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          student_code?: string;
-          full_name: string;
-          date_of_birth?: string | null;
-          age_at_enrollment?: number | null;
-          guardian_name: string;
-          guardian_phone: string;
-          enrollment_date?: string;
-          current_level_id: string;
-          chapters_completed?: number;
-          previous_progress_note?: string | null;
-          status?: StudentStatus;
-          created_by?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          student_code?: string;
-          full_name?: string;
-          date_of_birth?: string | null;
-          age_at_enrollment?: number | null;
-          guardian_name?: string;
-          guardian_phone?: string;
-          enrollment_date?: string;
-          current_level_id?: string;
-          chapters_completed?: number;
-          previous_progress_note?: string | null;
-          status?: StudentStatus;
-          created_by?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "students_current_level_id_fkey";
-            columns: ["current_level_id"];
-            isOneToOne: false;
-            referencedRelation: "levels";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      student_level_history: {
-        Row: {
-          id: string;
-          student_id: string;
-          from_level_id: string | null;
-          to_level_id: string;
-          effective_date: string;
-          status: PromotionStatus;
-          requested_by: string | null;
-          approved_by: string | null;
-          approved_at: string | null;
-          note: string | null;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          student_id: string;
-          from_level_id?: string | null;
-          to_level_id: string;
-          effective_date?: string;
-          status?: PromotionStatus;
-          requested_by?: string | null;
-          approved_by?: string | null;
-          approved_at?: string | null;
-          note?: string | null;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          student_id?: string;
-          from_level_id?: string | null;
-          to_level_id?: string;
-          effective_date?: string;
-          status?: PromotionStatus;
-          requested_by?: string | null;
-          approved_by?: string | null;
-          approved_at?: string | null;
-          note?: string | null;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
-      scoring_rules: {
-        Row: {
-          id: string;
-          version: number;
-          lesson_type: LessonType;
-          min_score: number;
-          max_score: number | null;
-          subac_starting_score: number | null;
-          subac_deduction_per_ayah: number | null;
-          subac_floor: number | null;
-          strong_threshold: number | null;
-          effective_from: string;
-          created_by: string | null;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          version: number;
-          lesson_type: LessonType;
-          min_score?: number;
-          max_score?: number | null;
-          subac_starting_score?: number | null;
-          subac_deduction_per_ayah?: number | null;
-          subac_floor?: number | null;
-          strong_threshold?: number | null;
-          effective_from: string;
-          created_by?: string | null;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          version?: number;
-          lesson_type?: LessonType;
-          min_score?: number;
-          max_score?: number | null;
-          subac_starting_score?: number | null;
-          subac_deduction_per_ayah?: number | null;
-          subac_floor?: number | null;
-          strong_threshold?: number | null;
-          effective_from?: string;
-          created_by?: string | null;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
-      lesson_requirements: {
-        Row: {
-          id: string;
-          lesson_type: LessonType;
-          level_id: string | null;
-          mode: RequirementMode;
-          weekdays: number[] | null;
-          weekly_target: number | null;
-          effective_from: string;
-          created_by: string | null;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          lesson_type: LessonType;
-          level_id?: string | null;
-          mode: RequirementMode;
-          weekdays?: number[] | null;
-          weekly_target?: number | null;
-          effective_from: string;
-          created_by?: string | null;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          lesson_type?: LessonType;
-          level_id?: string | null;
-          mode?: RequirementMode;
-          weekdays?: number[] | null;
-          weekly_target?: number | null;
-          effective_from?: string;
-          created_by?: string | null;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
-      attendance: {
-        Row: {
-          id: string;
-          student_id: string;
-          attendance_date: string;
-          status: AttendanceStatus;
-          points: number;
-          level_at_time: string;
-          recorded_by: string;
-          updated_by: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          student_id: string;
-          attendance_date: string;
-          status: AttendanceStatus;
-          points?: number;
-          level_at_time?: string;
-          recorded_by?: string;
-          updated_by?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          student_id?: string;
-          attendance_date?: string;
-          status?: AttendanceStatus;
-          points?: number;
-          level_at_time?: string;
-          recorded_by?: string;
-          updated_by?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
       assessments: {
         Row: {
-          id: string;
-          student_id: string;
-          assessment_date: string;
-          lesson_type: LessonType;
-          level_at_time: string;
-          raw_score: number | null;
-          missed_ayahs: number | null;
-          deduction: number | null;
-          final_score: number;
-          max_score_at_time: number | null;
-          strong_threshold_at_time: number | null;
-          is_required_at_time: boolean;
-          scoring_rule_version: number;
-          note: string | null;
-          recorded_by: string;
-          updated_by: string | null;
-          created_at: string;
-          updated_at: string;
-        };
+          assessment_date: string
+          created_at: string
+          deduction: number | null
+          final_score: number
+          id: string
+          is_required_at_time: boolean
+          lesson_type: Database["public"]["Enums"]["lesson_type"]
+          level_at_time: string
+          max_score_at_time: number | null
+          missed_ayahs: number | null
+          note: string | null
+          raw_score: number | null
+          recorded_by: string
+          scoring_rule_version: number
+          strong_threshold_at_time: number | null
+          student_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
         Insert: {
-          id?: string;
-          student_id: string;
-          assessment_date: string;
-          lesson_type: LessonType;
-          level_at_time?: string;
-          raw_score?: number | null;
-          missed_ayahs?: number | null;
-          deduction?: number | null;
-          final_score?: number;
-          max_score_at_time?: number | null;
-          strong_threshold_at_time?: number | null;
-          is_required_at_time?: boolean;
-          scoring_rule_version?: number;
-          note?: string | null;
-          recorded_by?: string;
-          updated_by?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
+          assessment_date: string
+          created_at?: string
+          deduction?: number | null
+          final_score: number
+          id?: string
+          is_required_at_time?: boolean
+          lesson_type: Database["public"]["Enums"]["lesson_type"]
+          level_at_time: string
+          max_score_at_time?: number | null
+          missed_ayahs?: number | null
+          note?: string | null
+          raw_score?: number | null
+          recorded_by: string
+          scoring_rule_version: number
+          strong_threshold_at_time?: number | null
+          student_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
         Update: {
-          id?: string;
-          student_id?: string;
-          assessment_date?: string;
-          lesson_type?: LessonType;
-          level_at_time?: string;
-          raw_score?: number | null;
-          missed_ayahs?: number | null;
-          deduction?: number | null;
-          final_score?: number;
-          max_score_at_time?: number | null;
-          strong_threshold_at_time?: number | null;
-          is_required_at_time?: boolean;
-          scoring_rule_version?: number;
-          note?: string | null;
-          recorded_by?: string;
-          updated_by?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
-      subac_entries: {
+          assessment_date?: string
+          created_at?: string
+          deduction?: number | null
+          final_score?: number
+          id?: string
+          is_required_at_time?: boolean
+          lesson_type?: Database["public"]["Enums"]["lesson_type"]
+          level_at_time?: string
+          max_score_at_time?: number | null
+          missed_ayahs?: number | null
+          note?: string | null
+          raw_score?: number | null
+          recorded_by?: string
+          scoring_rule_version?: number
+          strong_threshold_at_time?: number | null
+          student_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessments_level_at_time_fkey"
+            columns: ["level_at_time"]
+            isOneToOne: false
+            referencedRelation: "levels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessments_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessments_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessments_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      attendance: {
         Row: {
-          id: string;
-          assessment_id: string;
-          missed_ayahs: number;
-          note: string | null;
-          recorded_by: string;
-          created_at: string;
-        };
+          attendance_date: string
+          created_at: string
+          id: string
+          level_at_time: string
+          points: number
+          recorded_by: string
+          status: Database["public"]["Enums"]["attendance_status"]
+          student_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
         Insert: {
-          id?: string;
-          assessment_id: string;
-          missed_ayahs: number;
-          note?: string | null;
-          recorded_by: string;
-          created_at?: string;
-        };
+          attendance_date: string
+          created_at?: string
+          id?: string
+          level_at_time: string
+          points?: number
+          recorded_by: string
+          status: Database["public"]["Enums"]["attendance_status"]
+          student_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
         Update: {
-          id?: string;
-          assessment_id?: string;
-          missed_ayahs?: number;
-          note?: string | null;
-          recorded_by?: string;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
+          attendance_date?: string
+          created_at?: string
+          id?: string
+          level_at_time?: string
+          points?: number
+          recorded_by?: string
+          status?: Database["public"]["Enums"]["attendance_status"]
+          student_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_level_at_time_fkey"
+            columns: ["level_at_time"]
+            isOneToOne: false
+            referencedRelation: "levels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
-          id: number;
-          actor_id: string | null;
-          action: string;
-          table_name: string;
-          record_id: string | null;
-          old_data: Json | null;
-          new_data: Json | null;
-          created_at: string;
-        };
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
-    };
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: number
+          new_data: Json | null
+          old_data: Json | null
+          record_id: string | null
+          table_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: never
+          new_data?: Json | null
+          old_data?: Json | null
+          record_id?: string | null
+          table_name: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: never
+          new_data?: Json | null
+          old_data?: Json | null
+          record_id?: string | null
+          table_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_log_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      institution_settings: {
+        Row: {
+          absent_in_rankings: boolean
+          attendance_absent_points: number
+          attendance_present_points: number
+          auto_delete_enabled: boolean
+          id: number
+          ranking_tie_method: string
+          retention_months: number | null
+          teacher_edit_window_days: number
+          teaching_days: number[]
+          timezone: string
+          updated_at: string
+          updated_by: string | null
+          week_start_day: number
+        }
+        ComputedFields: never
+        Insert: {
+          absent_in_rankings?: boolean
+          attendance_absent_points?: number
+          attendance_present_points?: number
+          auto_delete_enabled?: boolean
+          id?: number
+          ranking_tie_method?: string
+          retention_months?: number | null
+          teacher_edit_window_days?: number
+          teaching_days?: number[]
+          timezone?: string
+          updated_at?: string
+          updated_by?: string | null
+          week_start_day?: number
+        }
+        Update: {
+          absent_in_rankings?: boolean
+          attendance_absent_points?: number
+          attendance_present_points?: number
+          auto_delete_enabled?: boolean
+          id?: number
+          ranking_tie_method?: string
+          retention_months?: number | null
+          teacher_edit_window_days?: number
+          teaching_days?: number[]
+          timezone?: string
+          updated_at?: string
+          updated_by?: string | null
+          week_start_day?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "institution_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lesson_requirements: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          id: string
+          lesson_type: Database["public"]["Enums"]["lesson_type"]
+          level_id: string | null
+          mode: Database["public"]["Enums"]["requirement_mode"]
+          weekdays: number[] | null
+          weekly_target: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          effective_from: string
+          id?: string
+          lesson_type: Database["public"]["Enums"]["lesson_type"]
+          level_id?: string | null
+          mode: Database["public"]["Enums"]["requirement_mode"]
+          weekdays?: number[] | null
+          weekly_target?: number | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          id?: string
+          lesson_type?: Database["public"]["Enums"]["lesson_type"]
+          level_id?: string | null
+          mode?: Database["public"]["Enums"]["requirement_mode"]
+          weekdays?: number[] | null
+          weekly_target?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_requirements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_requirements_level_id_fkey"
+            columns: ["level_id"]
+            isOneToOne: false
+            referencedRelation: "levels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      levels: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          max_chapters: number
+          min_chapters: number
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          max_chapters: number
+          min_chapters: number
+          name: string
+          sort_order: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          max_chapters?: number
+          min_chapters?: number
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string
+          id: string
+          is_active: boolean
+          phone: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          full_name: string
+          id: string
+          is_active?: boolean
+          phone?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          id?: string
+          is_active?: boolean
+          phone?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      scoring_rules: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          id: string
+          lesson_type: Database["public"]["Enums"]["lesson_type"]
+          max_score: number | null
+          min_score: number
+          strong_threshold: number | null
+          subac_deduction_per_ayah: number | null
+          subac_floor: number | null
+          subac_starting_score: number | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          effective_from: string
+          id?: string
+          lesson_type: Database["public"]["Enums"]["lesson_type"]
+          max_score?: number | null
+          min_score?: number
+          strong_threshold?: number | null
+          subac_deduction_per_ayah?: number | null
+          subac_floor?: number | null
+          subac_starting_score?: number | null
+          version: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          id?: string
+          lesson_type?: Database["public"]["Enums"]["lesson_type"]
+          max_score?: number | null
+          min_score?: number
+          strong_threshold?: number | null
+          subac_deduction_per_ayah?: number | null
+          subac_floor?: number | null
+          subac_starting_score?: number | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scoring_rules_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      student_level_history: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          effective_date: string
+          from_level_id: string | null
+          id: string
+          note: string | null
+          requested_by: string | null
+          status: Database["public"]["Enums"]["promotion_status"]
+          student_id: string
+          to_level_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          effective_date?: string
+          from_level_id?: string | null
+          id?: string
+          note?: string | null
+          requested_by?: string | null
+          status?: Database["public"]["Enums"]["promotion_status"]
+          student_id: string
+          to_level_id: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          effective_date?: string
+          from_level_id?: string | null
+          id?: string
+          note?: string | null
+          requested_by?: string | null
+          status?: Database["public"]["Enums"]["promotion_status"]
+          student_id?: string
+          to_level_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_level_history_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_level_history_from_level_id_fkey"
+            columns: ["from_level_id"]
+            isOneToOne: false
+            referencedRelation: "levels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_level_history_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_level_history_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_level_history_to_level_id_fkey"
+            columns: ["to_level_id"]
+            isOneToOne: false
+            referencedRelation: "levels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      students: {
+        Row: {
+          age_at_enrollment: number | null
+          chapters_completed: number
+          created_at: string
+          created_by: string | null
+          current_level_id: string
+          date_of_birth: string | null
+          enrollment_date: string
+          full_name: string
+          guardian_name: string
+          guardian_phone: string
+          id: string
+          previous_progress_note: string | null
+          status: Database["public"]["Enums"]["student_status"]
+          student_code: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          age_at_enrollment?: number | null
+          chapters_completed?: number
+          created_at?: string
+          created_by?: string | null
+          current_level_id: string
+          date_of_birth?: string | null
+          enrollment_date?: string
+          full_name: string
+          guardian_name: string
+          guardian_phone: string
+          id?: string
+          previous_progress_note?: string | null
+          status?: Database["public"]["Enums"]["student_status"]
+          student_code: string
+          updated_at?: string
+        }
+        Update: {
+          age_at_enrollment?: number | null
+          chapters_completed?: number
+          created_at?: string
+          created_by?: string | null
+          current_level_id?: string
+          date_of_birth?: string | null
+          enrollment_date?: string
+          full_name?: string
+          guardian_name?: string
+          guardian_phone?: string
+          id?: string
+          previous_progress_note?: string | null
+          status?: Database["public"]["Enums"]["student_status"]
+          student_code?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "students_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "students_current_level_id_fkey"
+            columns: ["current_level_id"]
+            isOneToOne: false
+            referencedRelation: "levels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subac_entries: {
+        Row: {
+          assessment_id: string
+          created_at: string
+          id: string
+          missed_ayahs: number
+          note: string | null
+          recorded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          assessment_id: string
+          created_at?: string
+          id?: string
+          missed_ayahs: number
+          note?: string | null
+          recorded_by: string
+        }
+        Update: {
+          assessment_id?: string
+          created_at?: string
+          id?: string
+          missed_ayahs?: number
+          note?: string | null
+          recorded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subac_entries_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subac_entries_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
     Views: {
       v_student_daily_points: {
         Row: {
-          student_id: string;
-          record_date: string;
-          level_at_time: string;
-          attendance_status: AttendanceStatus;
-          attendance_points: number;
-          cashir_points: number;
-          cashir_dambeed_points: number;
-          subac_points: number;
-          total_points: number;
-        };
-        Relationships: [];
-      };
-    };
+          attendance_points: number | null
+          attendance_status:
+            | Database["public"]["Enums"]["attendance_status"]
+            | null
+          cashir_dambeed_points: number | null
+          cashir_points: number | null
+          level_at_time: string | null
+          record_date: string | null
+          student_id: string | null
+          subac_points: number | null
+          total_points: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "attendance_level_at_time_fkey"
+            columns: ["level_at_time"]
+            isOneToOne: false
+            referencedRelation: "levels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
     Functions: {
-      institution_today: {
-        Args: Record<PropertyKey, never>;
-        Returns: string;
-      };
-      rpc_save_attendance: {
-        Args: { p_date: string; p_entries: Json };
-        Returns: Database["public"]["Tables"]["attendance"]["Row"][];
-      };
-      rpc_save_assessment: {
+      get_lesson_requirement: {
         Args: {
-          p_student_id: string;
-          p_date: string;
-          p_lesson_type: LessonType;
-          p_raw_score?: number | null;
-          p_missed_ayahs?: number | null;
-          p_note?: string | null;
-        };
-        Returns: Database["public"]["Tables"]["assessments"]["Row"];
-      };
-      rpc_record_subac_entry: {
+          p_date: string
+          p_lesson_type: Database["public"]["Enums"]["lesson_type"]
+          p_level_id: string
+        }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          id: string
+          lesson_type: Database["public"]["Enums"]["lesson_type"]
+          level_id: string | null
+          mode: Database["public"]["Enums"]["requirement_mode"]
+          weekdays: number[] | null
+          weekly_target: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "lesson_requirements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      get_scoring_rule: {
         Args: {
-          p_student_id: string;
-          p_date: string;
-          p_missed_ayahs: number;
-          p_note?: string | null;
-        };
-        Returns: Database["public"]["Tables"]["assessments"]["Row"];
-      };
-      rpc_promote_student: {
+          p_date: string
+          p_lesson_type: Database["public"]["Enums"]["lesson_type"]
+        }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          id: string
+          lesson_type: Database["public"]["Enums"]["lesson_type"]
+          max_score: number | null
+          min_score: number
+          strong_threshold: number | null
+          subac_deduction_per_ayah: number | null
+          subac_floor: number | null
+          subac_starting_score: number | null
+          version: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "scoring_rules"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      institution_today: { Args: Record<PropertyKey, never>; Returns: string }
+      is_lesson_required_on: {
         Args: {
-          p_student_id: string;
-          p_to_level_id: string;
-          p_effective_date?: string | null;
-          p_note?: string | null;
-        };
-        Returns: Database["public"]["Tables"]["student_level_history"]["Row"];
-      };
+          p_date: string
+          p_lesson_type: Database["public"]["Enums"]["lesson_type"]
+          p_level_id: string
+        }
+        Returns: boolean
+      }
+      month_bounds: {
+        Args: { p_date: string }
+        Returns: {
+          month_end: string
+          month_start: string
+        }[]
+      }
       rpc_admin_correct_attendance: {
         Args: {
-          p_student_id: string;
-          p_date: string;
-          p_new_status: AttendanceStatus;
-          p_delete_assessments?: boolean;
-        };
-        Returns: Database["public"]["Tables"]["attendance"]["Row"];
-      };
+          p_date: string
+          p_delete_assessments?: boolean
+          p_new_status: Database["public"]["Enums"]["attendance_status"]
+          p_student_id: string
+        }
+        Returns: {
+          attendance_date: string
+          created_at: string
+          id: string
+          level_at_time: string
+          points: number
+          recorded_by: string
+          status: Database["public"]["Enums"]["attendance_status"]
+          student_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "attendance"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       rpc_admin_delete_student: {
-        Args: { p_student_id: string; p_confirm_student_code: string };
-        Returns: boolean;
-      };
+        Args: { p_confirm_student_code: string; p_student_id: string }
+        Returns: boolean
+      }
+      rpc_admin_overview: { Args: { p_date?: string }; Returns: Json }
       rpc_admin_update_profile_role: {
-        Args: { p_profile_id: string; p_role: AppRole; p_is_active: boolean };
-        Returns: Database["public"]["Tables"]["profiles"]["Row"];
-      };
-      rpc_student_lesson_states: {
-        Args: { p_date?: string | null };
+        Args: {
+          p_is_active: boolean
+          p_profile_id: string
+          p_role: Database["public"]["Enums"]["app_role"]
+        }
         Returns: {
-          student_id: string;
-          student_code: string;
-          full_name: string;
-          level_id: string;
-          level_name: string;
-          lesson_type: LessonType;
-          attendance_status: AttendanceStatus | null;
-          is_required: boolean;
-          lesson_state: LessonState;
-          performance: PerformanceBand | null;
-          final_score: number | null;
-          max_score: number | null;
-          missed_ayahs: number | null;
-          deduction: number | null;
-        }[];
-      };
-      rpc_teacher_daily_board: {
-        Args: { p_date?: string | null };
+          created_at: string
+          full_name: string
+          id: string
+          is_active: boolean
+          phone: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      rpc_lesson_completion: {
+        Args: { p_from: string; p_group_by?: string; p_to: string }
         Returns: {
-          student_id: string;
-          student_code: string;
-          full_name: string;
-          level_id: string;
-          level_name: string;
-          level_sort_order: number;
-          attendance_status: AttendanceStatus | null;
-          attendance_points: number;
-          completed_count: number;
-          required_count: number;
-          missing_required_count: number;
-          daily_points: number;
-          lessons: Json;
-        }[];
-      };
+          completed_count: number
+          completion_pct: number
+          group_key: string
+          lesson_type: Database["public"]["Enums"]["lesson_type"]
+          missing_count: number
+          required_count: number
+        }[]
+      }
+      rpc_promote_student: {
+        Args: {
+          p_effective_date?: string
+          p_note?: string
+          p_student_id: string
+          p_to_level_id: string
+        }
+        Returns: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          effective_date: string
+          from_level_id: string | null
+          id: string
+          note: string | null
+          requested_by: string | null
+          status: Database["public"]["Enums"]["promotion_status"]
+          student_id: string
+          to_level_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "student_level_history"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       rpc_rankings: {
         Args: {
-          p_period: "daily" | "weekly" | "monthly";
-          p_anchor_date?: string | null;
-          p_scope?: "overall" | "level";
-          p_level_id?: string | null;
-        };
+          p_anchor_date?: string
+          p_level_id?: string
+          p_period: string
+          p_scope?: string
+        }
         Returns: {
-          rank_position: number;
-          student_id: string;
-          student_code: string;
-          full_name: string;
-          level_id: string;
-          level_name: string;
-          days_present: number;
-          attendance_points: number;
-          cashir_points: number;
-          cashir_dambeed_points: number;
-          subac_points: number;
-          total_points: number;
-          period_start: string;
-          period_end: string;
-        }[];
-      };
-      rpc_lesson_completion: {
+          attendance_points: number
+          cashir_dambeed_points: number
+          cashir_points: number
+          days_present: number
+          full_name: string
+          level_id: string
+          level_name: string
+          period_end: string
+          period_start: string
+          rank_position: number
+          student_code: string
+          student_id: string
+          subac_points: number
+          total_points: number
+        }[]
+      }
+      rpc_record_subac_entry: {
         Args: {
-          p_from: string;
-          p_to: string;
-          p_group_by?: "lesson" | "level" | "date";
-        };
+          p_date: string
+          p_missed_ayahs: number
+          p_note?: string
+          p_student_id: string
+        }
         Returns: {
-          group_key: string;
-          lesson_type: LessonType;
-          required_count: number;
-          completed_count: number;
-          missing_count: number;
-          completion_pct: number | null;
-        }[];
-      };
+          assessment_date: string
+          created_at: string
+          deduction: number | null
+          final_score: number
+          id: string
+          is_required_at_time: boolean
+          lesson_type: Database["public"]["Enums"]["lesson_type"]
+          level_at_time: string
+          max_score_at_time: number | null
+          missed_ayahs: number | null
+          note: string | null
+          raw_score: number | null
+          recorded_by: string
+          scoring_rule_version: number
+          strong_threshold_at_time: number | null
+          student_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "assessments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      rpc_save_assessment: {
+        Args: {
+          p_date: string
+          p_lesson_type: Database["public"]["Enums"]["lesson_type"]
+          p_missed_ayahs?: number
+          p_note?: string
+          p_raw_score?: number
+          p_student_id: string
+        }
+        Returns: {
+          assessment_date: string
+          created_at: string
+          deduction: number | null
+          final_score: number
+          id: string
+          is_required_at_time: boolean
+          lesson_type: Database["public"]["Enums"]["lesson_type"]
+          level_at_time: string
+          max_score_at_time: number | null
+          missed_ayahs: number | null
+          note: string | null
+          raw_score: number | null
+          recorded_by: string
+          scoring_rule_version: number
+          strong_threshold_at_time: number | null
+          student_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "assessments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      rpc_save_attendance: {
+        Args: { p_date: string; p_entries: Json }
+        Returns: {
+          attendance_date: string
+          created_at: string
+          id: string
+          level_at_time: string
+          points: number
+          recorded_by: string
+          status: Database["public"]["Enums"]["attendance_status"]
+          student_id: string
+          updated_at: string
+          updated_by: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "attendance"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      rpc_student_lesson_states: {
+        Args: { p_date?: string }
+        Returns: {
+          attendance_status: Database["public"]["Enums"]["attendance_status"]
+          deduction: number
+          final_score: number
+          full_name: string
+          is_required: boolean
+          lesson_state: string
+          lesson_type: Database["public"]["Enums"]["lesson_type"]
+          level_id: string
+          level_name: string
+          max_score: number
+          missed_ayahs: number
+          performance: string
+          student_code: string
+          student_id: string
+        }[]
+      }
       rpc_teacher_activity_week: {
-        Args: { p_anchor_date?: string | null };
+        Args: { p_anchor_date?: string }
         Returns: {
-          activity_date: string;
-          day_name: string;
-          present_students: number;
-          absent_students: number;
-          present_students_assessed: number;
-          cashir_required: number;
-          cashir_completed: number;
-          cashir_pct: number | null;
-          cashir_dambeed_required: number;
-          cashir_dambeed_completed: number;
-          cashir_dambeed_pct: number | null;
-          subac_required: number;
-          subac_completed: number;
-          subac_pct: number | null;
-          missing_required_assessments: number;
-          last_entry_at: string | null;
-        }[];
-      };
-      rpc_admin_overview: {
-        Args: { p_date?: string | null };
-        Returns: Json;
-      };
-    };
+          absent_students: number
+          activity_date: string
+          cashir_completed: number
+          cashir_dambeed_completed: number
+          cashir_dambeed_pct: number
+          cashir_dambeed_required: number
+          cashir_pct: number
+          cashir_required: number
+          day_name: string
+          last_entry_at: string
+          missing_required_assessments: number
+          present_students: number
+          present_students_assessed: number
+          subac_completed: number
+          subac_pct: number
+          subac_required: number
+        }[]
+      }
+      rpc_teacher_daily_board: {
+        Args: { p_date?: string }
+        Returns: {
+          attendance_points: number
+          attendance_status: Database["public"]["Enums"]["attendance_status"]
+          completed_count: number
+          daily_points: number
+          full_name: string
+          lessons: Json
+          level_id: string
+          level_name: string
+          level_sort_order: number
+          missing_required_count: number
+          required_count: number
+          student_code: string
+          student_id: string
+        }[]
+      }
+      student_level_on: {
+        Args: { p_date: string; p_student_id: string }
+        Returns: string
+      }
+      week_bounds: {
+        Args: { p_date: string }
+        Returns: {
+          week_end: string
+          week_start: string
+        }[]
+      }
+    }
     Enums: {
-      app_role: AppRole;
-      student_status: StudentStatus;
-      attendance_status: AttendanceStatus;
-      lesson_type: LessonType;
-      requirement_mode: RequirementMode;
-      promotion_status: PromotionStatus;
-    };
-    CompositeTypes: Record<string, never>;
-  };
+      app_role: "admin" | "teacher"
+      attendance_status: "present" | "absent"
+      lesson_type: "cashir" | "cashir_dambeed" | "subac"
+      promotion_status: "pending" | "approved" | "rejected"
+      requirement_mode: "daily" | "weekdays" | "weekly_target" | "not_required"
+      student_status: "active" | "inactive" | "graduated" | "suspended"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
 }
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["admin", "teacher"],
+      attendance_status: ["present", "absent"],
+      lesson_type: ["cashir", "cashir_dambeed", "subac"],
+      promotion_status: ["pending", "approved", "rejected"],
+      requirement_mode: ["daily", "weekdays", "weekly_target", "not_required"],
+      student_status: ["active", "inactive", "graduated", "suspended"],
+    },
+  },
+} as const
+
+
+// Convenience type aliases reconciled with generated Supabase types
+export type AppRole = Database["public"]["Enums"]["app_role"];
+export type StudentStatus = Database["public"]["Enums"]["student_status"];
+export type AttendanceStatus = Database["public"]["Enums"]["attendance_status"];
+export type LessonType = Database["public"]["Enums"]["lesson_type"];
+export type RequirementMode = Database["public"]["Enums"]["requirement_mode"];
+export type PromotionStatus = Database["public"]["Enums"]["promotion_status"];
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type Level = Database["public"]["Tables"]["levels"]["Row"];
