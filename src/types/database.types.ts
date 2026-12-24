@@ -740,6 +740,16 @@ export type Database = {
           month_start: string
         }[]
       }
+      rpc_admin_attendance_trend: {
+        Args: { p_anchor_date?: string; p_days?: number }
+        Returns: {
+          absent_count: number
+          attendance_date: string
+          present_count: number
+          rate_pct: number
+          total_recorded: number
+        }[]
+      }
       rpc_admin_correct_attendance: {
         Args: {
           p_date: string
@@ -766,11 +776,95 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      rpc_admin_daily_report: {
+        Args: {
+          p_from: string
+          p_level_id?: string
+          p_limit?: number
+          p_offset?: number
+          p_student_id?: string
+          p_to: string
+        }
+        Returns: {
+          attendance_points: number
+          attendance_status: Database["public"]["Enums"]["attendance_status"]
+          cashir_dambeed_points: number
+          cashir_points: number
+          full_name: string
+          level_id: string
+          level_name: string
+          record_date: string
+          student_code: string
+          student_id: string
+          subac_points: number
+          total_count: number
+          total_points: number
+        }[]
+      }
       rpc_admin_delete_student: {
         Args: { p_confirm_student_code: string; p_student_id: string }
         Returns: boolean
       }
+      rpc_admin_level_performance: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          absent_count: number
+          active_students: number
+          attendance_rate_pct: number
+          avg_daily_points: number
+          cashir_completed: number
+          cashir_dambeed_completed: number
+          cashir_dambeed_pct: number
+          cashir_dambeed_required: number
+          cashir_pct: number
+          cashir_required: number
+          level_id: string
+          level_name: string
+          present_count: number
+          sort_order: number
+          subac_completed: number
+          subac_pct: number
+          subac_required: number
+          total_points: number
+        }[]
+      }
+      rpc_admin_most_improved: {
+        Args: { p_anchor_date?: string; p_limit?: number }
+        Returns: {
+          current_avg: number
+          current_days: number
+          delta_points: number
+          full_name: string
+          level_name: string
+          previous_avg: number
+          previous_days: number
+          student_code: string
+          student_id: string
+        }[]
+      }
       rpc_admin_overview: { Args: { p_date?: string }; Returns: Json }
+      rpc_admin_student_summary: {
+        Args: {
+          p_from: string
+          p_level_id?: string
+          p_limit?: number
+          p_offset?: number
+          p_to: string
+        }
+        Returns: {
+          absent_days: number
+          attendance_rate_pct: number
+          avg_daily_points: number
+          full_name: string
+          level_name: string
+          present_days: number
+          status: Database["public"]["Enums"]["student_status"]
+          student_code: string
+          student_id: string
+          total_count: number
+          total_points: number
+        }[]
+      }
       rpc_admin_update_profile_role: {
         Args: {
           p_is_active: boolean
@@ -963,6 +1057,22 @@ export type Database = {
           performance: string
           student_code: string
           student_id: string
+        }[]
+      }
+      rpc_teacher_activity_by_staff: {
+        Args: { p_anchor_date?: string }
+        Returns: {
+          attendance_days_recorded: number
+          attendance_records_count: number
+          cashir_count: number
+          cashir_dambeed_count: number
+          full_name: string
+          is_active: boolean
+          last_activity_at: string
+          profile_id: string
+          role: Database["public"]["Enums"]["app_role"]
+          subac_count: number
+          total_assessments: number
         }[]
       }
       rpc_teacher_activity_week: {
@@ -1191,3 +1301,15 @@ export type LessonCompletionRow =
   Database["public"]["Functions"]["rpc_lesson_completion"]["Returns"][number];
 export type TeacherActivityRow =
   Database["public"]["Functions"]["rpc_teacher_activity_week"]["Returns"][number];
+export type AttendanceTrendRow =
+  Database["public"]["Functions"]["rpc_admin_attendance_trend"]["Returns"][number];
+export type LevelPerformanceRow =
+  Database["public"]["Functions"]["rpc_admin_level_performance"]["Returns"][number];
+export type MostImprovedRow =
+  Database["public"]["Functions"]["rpc_admin_most_improved"]["Returns"][number];
+export type DailyReportRow =
+  Database["public"]["Functions"]["rpc_admin_daily_report"]["Returns"][number];
+export type StudentSummaryRow =
+  Database["public"]["Functions"]["rpc_admin_student_summary"]["Returns"][number];
+export type StaffActivityRow =
+  Database["public"]["Functions"]["rpc_teacher_activity_by_staff"]["Returns"][number];
