@@ -86,42 +86,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (get().initialized) return;
     set({ initialized: true, status: "loading" });
 
-    // Strictly dev-only mock session for local visual checks when Docker/Supabase CLI
-    // is unavailable. Vite statically replaces import.meta.env.DEV with false in
-    // production builds and tree-shakes this entire branch out of dist/.
-    if (import.meta.env.DEV) {
-      const mockRole = import.meta.env.VITE_DEV_MOCK_ROLE as string | undefined;
-      if (mockRole === "teacher" || mockRole === "admin") {
-        const now = new Date().toISOString();
-        const mockProfile: Profile = {
-          id: mockRole === "admin" ? "dev-mock-admin" : "dev-mock-teacher",
-          full_name:
-            mockRole === "admin"
-              ? "Ustadh Xamse (Admin)"
-              : "Ustadh Cali (Teacher)",
-          role: mockRole,
-          is_active: true,
-          phone: "+252 61 000 0000",
-          created_at: now,
-          updated_at: now,
-        };
-        set({
-          status: "authenticated",
-          session: null,
-          user: {
-            id: mockProfile.id,
-            email:
-              mockRole === "admin"
-                ? "admin@rajomadrasah.local"
-                : "teacher@rajomadrasah.local",
-          } as User,
-          profile: mockProfile,
-          deactivatedNotice: null,
-        });
-        return;
-      }
-    }
-
     if (!isSupabaseConfigured) {
       set({
         status: "unauthenticated",
