@@ -117,6 +117,7 @@ describe("adminSchemas validation", () => {
         teacher_edit_window_days: 1,
         attendance_present_points: 10,
         attendance_absent_points: 0,
+        attendance_late_deduction: 3,
         ranking_tie_method: "dense_rank",
         absent_in_rankings: true,
       }).success,

@@ -194,6 +194,7 @@ describe("Attendance form draft logic", () => {
     const initial = buildAttendanceDraft(rows);
     expect(summarizeAttendanceDraft(initial, ids)).toEqual({
       present: 1,
+      late: 0,
       absent: 1,
       unmarked: 1,
       markedEntries: [
@@ -228,6 +229,9 @@ describe("Rankings ties, dates, and quick picks", () => {
         cashir_dambeed_points: 20,
         subac_points: 80,
         days_present: 1,
+        days_late: 0,
+        subac_required: true,
+        subac_assessed: true,
         period_start: "2026-12-24",
         period_end: "2026-12-24",
       },
@@ -244,6 +248,9 @@ describe("Rankings ties, dates, and quick picks", () => {
         cashir_dambeed_points: 20,
         subac_points: 80,
         days_present: 1,
+        days_late: 0,
+        subac_required: true,
+        subac_assessed: true,
         period_start: "2026-12-24",
         period_end: "2026-12-24",
       },
@@ -260,6 +267,9 @@ describe("Rankings ties, dates, and quick picks", () => {
         cashir_dambeed_points: 15,
         subac_points: 65,
         days_present: 1,
+        days_late: 0,
+        subac_required: true,
+        subac_assessed: true,
         period_start: "2026-12-24",
         period_end: "2026-12-24",
       },

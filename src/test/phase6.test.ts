@@ -21,6 +21,7 @@ const row = (
   attendance_date: date,
   present_count: recorded ? Math.round((recorded * (rate ?? 0)) / 100) : 0,
   absent_count: 0,
+  late_count: 0,
   total_recorded: recorded,
   rate_pct: rate,
   is_teaching_day: teaching,
