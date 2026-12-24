@@ -645,3 +645,21 @@ All values below are stored in versioned/admin-configurable tables (`institution
   - Promotions: upward promotions approved by any active teacher or admin via `rpc_promote_student`; downward demotions are admin-only. Historical `level_at_time` snapshots are never rewritten.
   - Deletion: confirmed hard delete via `rpc_admin_delete_student(student_id, confirm_student_code)` with cascade; deleted students drop out of rankings and `STD-xxxx` codes are never reused.
   - Auth: email + password, public sign-up disabled, staff managed via the `admin-users` Edge Function (service-role key server-side only).
+
+---
+
+## 14. Scoring Update: 100-Point Day (Confirmed 2026-12-24)
+
+The institution changed the daily scoring so that every student can earn at most **100 points per day**:
+
+| Component | Points | Notes |
+|---|---|---|
+| Attendance | 10 present / 0 absent | Unchanged |
+| Cashir | 0–15 (was 0–10) | Scored by the teacher; strong threshold 70% = 10.5 |
+| Cashir Dambeed | 0–20 | Unchanged; strong threshold 14 |
+| Subac | starts at 55 (was 100) | −5 per missed Ayah, floor 0; strong threshold 70% = 38.5 |
+
+- Subac deductions only reduce the Subac portion (55). The other 45 points (attendance + Cashir + Cashir Dambeed) are never touched, so a student whose Subac reaches the floor still keeps up to 45.
+- Subac still counts only for levels where an administrator has enabled it (`lesson_requirements`). A student in a level without Subac can reach at most 45 per day unless Subac is enabled for that level.
+- Applied as new effective-dated `scoring_rules` versions (effective 2026-12-24) in migration `20261224000009_scoring_100_point_day.sql`. Earlier versions remain, and existing assessments keep their recorded rule version and max score, so history is not rewritten.
+- Unchanged: dense_rank ties, versioned/effective-dated configuration, admin editability of all values.
