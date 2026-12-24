@@ -31,7 +31,7 @@ select * from public.rpc_save_attendance(
 );
 
 -- Assessments:
--- Board Alifley: Cashir 8 (strong >= 7), Cashir Dambeed 10 (weak < 14), Subac not required
+-- Board Alifley: Cashir 8 (weak < 10.5 of 15), Cashir Dambeed 10 (weak < 14), Subac not required
 select * from public.rpc_save_assessment('20000000-0000-0000-0000-000000000001', '2026-12-24', 'cashir', 8, null, null);
 select * from public.rpc_save_assessment('20000000-0000-0000-0000-000000000001', '2026-12-24', 'cashir_dambeed', 10, null, null);
 
@@ -48,8 +48,8 @@ select is(
 select is(
   (select performance from public.rpc_student_lesson_states('2026-12-24')
    where student_id = '20000000-0000-0000-0000-000000000001' and lesson_type = 'cashir'),
-  'strong',
-  'Cashir 8/10 => strong (>= 70%)'
+  'weak',
+  'Cashir 8/15 => weak (< 70% of 15 = 10.5)'
 );
 select is(
   (select performance from public.rpc_student_lesson_states('2026-12-24')

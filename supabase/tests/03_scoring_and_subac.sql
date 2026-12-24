@@ -54,13 +54,13 @@ select throws_ok(
 select is(
   (select final_score from public.rpc_save_assessment('10000000-0000-0000-0000-000000000001', public.institution_today(), 'cashir', 9, null, 'Good')),
   9::numeric,
-  'Cashir score 9/10 saved'
+  'Cashir score 9/15 saved'
 );
 select throws_ok(
-  $$ select * from public.rpc_save_assessment('10000000-0000-0000-0000-000000000001', public.institution_today(), 'cashir', 11, null, null) $$,
+  $$ select * from public.rpc_save_assessment('10000000-0000-0000-0000-000000000001', public.institution_today(), 'cashir', 16, null, null) $$,
   '22003',
   null,
-  'Cashir score > 10 rejected'
+  'Cashir score > 15 rejected'
 );
 select is(
   (select final_score from public.rpc_save_assessment('10000000-0000-0000-0000-000000000001', public.institution_today(), 'cashir_dambeed', 18, null, null)),
@@ -74,19 +74,19 @@ select throws_ok(
   'Cashir Dambeed score > 20 rejected'
 );
 
--- 4. Subac cumulative daily deductions from 100 with floor 0
--- Entry 1: 2 missed -> deduction 10 -> score 90
+-- 4. Subac cumulative daily deductions from 55 with floor 0 (100-point day scheme)
+-- Entry 1: 2 missed -> deduction 10 -> score 45
 select is(
   (select final_score from public.rpc_record_subac_entry('10000000-0000-0000-0000-000000000001', public.institution_today(), 2::smallint, 'Round 1')),
-  90::numeric,
-  'Subac entry 1 (2 missed) => 90 points'
+  45::numeric,
+  'Subac entry 1 (2 missed) => 45 points (55 - 10)'
 );
 
--- Entry 2: 3 more missed -> cumulative 5 missed -> deduction 25 -> score 75
+-- Entry 2: 3 more missed -> cumulative 5 missed -> deduction 25 -> score 30
 select is(
   (select final_score from public.rpc_record_subac_entry('10000000-0000-0000-0000-000000000001', public.institution_today(), 3::smallint, 'Round 2')),
-  75::numeric,
-  'Subac entry 2 (+3 missed = 5 total) => 75 points (cumulative)'
+  30::numeric,
+  'Subac entry 2 (+3 missed = 5 total) => 30 points (cumulative)'
 );
 select is(
   (select missed_ayahs from public.assessments where student_id = '10000000-0000-0000-0000-000000000001' and assessment_date = public.institution_today() and lesson_type = 'subac'),
