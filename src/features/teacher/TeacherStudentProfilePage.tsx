@@ -29,7 +29,7 @@ import { toFriendlyError } from "@/lib/errors";
 import { formatScore, LESSON_LABELS } from "@/features/teacher/teacherLogic";
 
 export function TeacherStudentProfilePage() {
-  const { id } = useParams<{ id: string }>();
+  const { studentId: id } = useParams<{ studentId: string }>();
   const [data, setData] = React.useState<StudentProfileData | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
